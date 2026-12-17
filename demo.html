@@ -1,0 +1,2025 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DearForever · Demo</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --sidebar-bg: #f9f9f9;
+    --header-bg: rgba(255,255,255,0.92);
+    --text: #0d0d0d;
+    --muted: #6e6e80;
+    --border: #e5e5e5;
+    --hover: #ececec;
+    --active: #e3e3e3;
+    --user-bg: #f4f4f4;
+    --code-bg: #f6f8fa;
+    --table-hdr: #f3f4f6;
+    --table-stripe: #fafafa;
+    --bq-border: #d0d7de;
+    --bq-text: #57606a;
+    --avatar-bg: #0d0d0d;
+    --avatar-fg: #ffffff;
+    --claude-bg: #d97757;
+    --cc-bg: #5b5fc7;
+    --mark-bg: #ffe58f;
+    --mark-cur: #fa8c16;
+    --font-size: 16px;
+  }
+  [data-theme="dark"] {
+    --bg: #212121;
+    --sidebar-bg: #171717;
+    --header-bg: rgba(33,33,33,0.92);
+    --text: #ececec;
+    --muted: #9b9b9b;
+    --border: #333333;
+    --hover: #2a2a2a;
+    --active: #343434;
+    --user-bg: #2f2f2f;
+    --code-bg: #141414;
+    --table-hdr: #2a2a2a;
+    --table-stripe: #252525;
+    --bq-border: #4e4e4e;
+    --bq-text: #b4b4b4;
+    --avatar-bg: #ececec;
+    --avatar-fg: #171717;
+    --mark-bg: #7c5800;
+    --mark-cur: #d46b08;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    display: flex;
+  }
+
+  .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 55; }
+  .sb-backdrop.show { display: block; }
+
+  aside {
+    width: 315px;
+    min-width: 265px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: width .2s, transform .2s;
+    z-index: 60;
+  }
+  aside.collapsed { width: 0; min-width: 0; border-right: none; overflow: hidden; }
+  .sb-top { padding: 12px 12px 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
+  .sb-brand { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14.5px; gap: 4px; }
+  .sb-meta { font-size: 11.5px; color: var(--muted); }
+  .sb-sources { display: flex; flex-wrap: wrap; gap: 4px; }
+  .src-pill {
+    padding: 2px 8px; border-radius: 7px; font-size: 11.5px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); user-select: none;
+  }
+  .src-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+  .sb-search-row { display: flex; gap: 5px; }
+  .sb-search {
+    flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 13px; outline: none;
+  }
+  .sb-ft-btn {
+    padding: 6px 10px; border-radius: 9px; border: none;
+    background: var(--action); color: #fff; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .sb-ft-btn:hover { opacity: .88; }
+  .sb-io-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); font-size: 11px; padding: 2px 6px; cursor: pointer; }
+  .sb-io-btn:hover { color: var(--text); background: var(--hover); }
+  .sb-io-btn.dirty { border-color: #d69e2e; color: #d69e2e; background: rgba(214,158,46,.12); font-weight: 600; }
+
+  .sb-tagbar { display: flex; flex-wrap: wrap; gap: 5px; max-height: 76px; overflow-y: auto; }
+  .tag-chip {
+    padding: 2px 8px; border-radius: 999px; font-size: 11.5px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); user-select: none;
+  }
+  .tag-chip:hover { background: var(--hover); }
+  .tag-chip.active { background: var(--action); border-color: var(--action); color: #fff; font-weight: 600; }
+  .tag-chip.fav-chip.active { background: #e53e3e; border-color: #e53e3e; }
+  .tag-chip.clip-chip.active { background: #d69e2e; border-color: #d69e2e; color: #fff; }
+  .tag-chip.pack-chip.active { background: #3182ce; border-color: #3182ce; color: #fff; }
+
+  .pack-bar {
+    display: none; padding: 8px 10px; background: var(--user-bg); border-bottom: 1px solid var(--border);
+    align-items: center; justify-content: space-between; gap: 6px; font-size: 12px;
+  }
+  .pack-bar.show { display: flex; }
+  .pack-dl-btn { padding: 4px 10px; border-radius: 7px; border: none; background: #3182ce; color: #fff; font-weight: 600; cursor: pointer; font-size: 12px; }
+
+  .sb-list { flex: 1; overflow-y: auto; padding: 8px 8px 24px; }
+  .folder-group { margin-bottom: 4px; }
+  .folder-hdr {
+    display: flex; align-items: center; gap: 6px; padding: 7px 8px;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; user-select: none;
+  }
+  .folder-hdr:hover { background: var(--hover); }
+  .folder-arrow { font-size: 10px; color: var(--muted); width: 12px; text-align: center; transition: transform .15s; }
+  .folder-group.open .folder-arrow { transform: rotate(90deg); }
+  .folder-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .folder-cnt { font-size: 11px; color: var(--muted); }
+  .folder-rename { opacity: 0; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0 3px; }
+  .folder-hdr:hover .folder-rename { opacity: 1; }
+  .folder-items { display: none; padding-left: 12px; }
+  .folder-group.open .folder-items { display: block; }
+  .chat-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text); margin: 1px 0;
+  }
+  .chat-item:hover { background: var(--hover); }
+  .chat-item.active { background: var(--active); font-weight: 600; }
+  .chat-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-item-date { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+  .ft-card {
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); margin-bottom: 6px;
+  }
+  .ft-card:hover { background: var(--hover); }
+  .ft-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 600; }
+  .ft-card-meta { font-size: 11px; color: var(--muted); margin: 2px 0 4px; }
+  .ft-card-snip { font-size: 12px; color: var(--muted); line-height: 1.45; word-break: break-all; }
+  .ft-badge { font-size: 11px; background: var(--user-bg); color: var(--action); padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
+
+  .main-wrap { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+  header {
+    padding: 8px 14px; border-bottom: 1px solid var(--border);
+    background: var(--header-bg); backdrop-filter: blur(12px);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
+  .title-block { display: flex; align-items: baseline; gap: 8px; margin-right: auto; min-width: 0; max-width: 100%; }
+  .title-block h1 { margin: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+  .title-block .sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .tool-input, .tool-select, .tool-btn {
+    background: var(--user-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 5px 9px; font-size: 12.5px; outline: none;
+  }
+  .tool-input { width: 150px; }
+  .tool-btn { cursor: pointer; }
+  .tool-btn:hover { opacity: .8; }
+  .search-stat { font-size: 12px; color: var(--muted); min-width: 36px; text-align: center; }
+
+  .chat-tags-bar { display: none; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 14px; border-bottom: 1px solid var(--border); background: var(--sidebar-bg); font-size: 12px; }
+  .fav-btn { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600; }
+  .fav-btn.on { background: #fff5f5; border-color: #fc8181; color: #e53e3e; }
+  [data-theme="dark"] .fav-btn.on { background: #4a1c1c; border-color: #e53e3e; color: #feb2b2; }
+  .add-tag-btn { padding: 3px 9px; border-radius: 999px; border: 1px dashed var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+  .add-tag-btn:hover { color: var(--text); border-color: var(--text); }
+  .pill-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--user-bg); border: 1px solid var(--border); font-size: 12px; color: var(--text); }
+  .pill-tag button { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0; font-size: 13px; line-height: 1; }
+  .pill-tag button:hover { color: #e53e3e; }
+
+  .chat-scroll { flex: 1; overflow-y: auto; padding: 18px 20px 90px; }
+  .chat-inner { max-width: 780px; margin: 0 auto; font-size: var(--font-size); line-height: 1.75; }
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--muted); }
+  .empty-state h2 { color: var(--text); font-size: 22px; margin-bottom: 10px; }
+
+  .date-divider { text-align: center; margin: 28px 0 18px; position: relative; }
+  .date-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border); }
+  .date-divider span { position: relative; background: var(--bg); padding: 2px 12px; font-size: 12px; color: var(--muted); border-radius: 999px; }
+
+  .msg-row { margin: 14px 0; display: flex; scroll-margin-top: 16px; }
+  .user-row { justify-content: flex-end; }
+  .user-bubble { max-width: 78%; background: var(--user-bg); border-radius: 22px; padding: 10px 16px; }
+  .user-bubble p:first-child { margin-top: 0; }
+  .user-bubble p:last-child { margin-bottom: 0; }
+
+  .asst-row { justify-content: flex-start; gap: 12px; align-items: flex-start; margin: 18px 0 24px; }
+  .asst-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--avatar-bg); color: var(--avatar-fg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; margin-top: 4px;
+  }
+  .asst-avatar.claude-av { background: var(--claude-bg); color: #fff; }
+  .asst-avatar.cc-av { background: var(--cc-bg); color: #fff; }
+  .asst-body { flex: 1; min-width: 0; }
+  .asst-content p { margin: 0 0 12px; }
+  .asst-content p:last-child { margin-bottom: 0; }
+  .asst-content h2, .asst-content h3, .asst-content h4 { margin: 16px 0 8px; line-height: 1.4; }
+  .asst-content ul { margin: 8px 0 12px; padding-left: 22px; }
+  .asst-content li { margin: 4px 0; }
+  .asst-content blockquote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid var(--bq-border); color: var(--bq-text); }
+  .asst-content hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .asst-content pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .asst-content code, .user-bubble code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; font-size: 0.9em; }
+  .asst-content pre code { background: none; padding: 0; }
+
+  /* Markdown Tables */
+  .table-wrap { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 10px; }
+  .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.92em; line-height: 1.5; }
+  .table-wrap th, .table-wrap td { padding: 8px 12px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .table-wrap th:last-child, .table-wrap td:last-child { border-right: none; }
+  .table-wrap tr:last-child td { border-bottom: none; }
+  .table-wrap th { background: var(--table-hdr); font-weight: 600; white-space: nowrap; }
+  .table-wrap tbody tr:nth-child(even) td { background: var(--table-stripe); }
+
+  .msg-time { font-size: 11px; color: var(--muted); opacity: 0.75; }
+  .msg-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .user-bubble .msg-foot { justify-content: flex-end; }
+  .msg-act {
+    opacity: 0; background: none; border: 1px solid transparent; border-radius: 6px;
+    color: var(--muted); font-size: 11.5px; cursor: pointer; padding: 1px 6px; transition: opacity .15s;
+  }
+  .msg-row:hover .msg-act, .msg-act.on { opacity: 1; }
+  .msg-act:hover { background: var(--hover); color: var(--text); }
+  .msg-act.on { color: #d69e2e; border-color: #d69e2e; background: rgba(214,158,46,.12); font-weight: 600; }
+  .msg-row.clip-flash { animation: clipFlash 2s ease; border-radius: 14px; }
+  @keyframes clipFlash { 0% { background: rgba(250,173,20,0.35); } 100% { background: transparent; } }
+
+  mark.hl { background: var(--mark-bg); color: inherit; border-radius: 3px; padding: 0 2px; }
+  mark.hl.cur { background: var(--mark-cur); color: #fff; }
+  .chat-img-wrap { margin: 8px 0; }
+  .chat-img { max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--border); cursor: zoom-in; display: block; }
+  .lightbox { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.86); align-items: center; justify-content: center; cursor: zoom-out; padding: 20px; }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 94vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 12px 48px rgba(0,0,0,.6); }
+  .branch-bar { display: none; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 14px; border-bottom: 1px solid var(--border); background: var(--bg); font-size: 12px; }
+  .branch-btn { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--user-bg); color: var(--text); cursor: pointer; font-size: 12px; }
+  .branch-btn.active { background: var(--action); border-color: var(--action); color: #fff; font-weight: 600; }
+  .branch-sel { background: var(--user-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-size: 12px; max-width: 320px; }
+  .fork-banner { padding: 8px 12px; border-radius: 10px; background: var(--user-bg); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
+
+  /* Mobile responsive drawer */
+  @media (max-width: 768px) {
+    aside {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 84vw; max-width: 320px;
+      transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.25);
+    }
+    aside.mobile-open { transform: translateX(0); width: 84vw; min-width: 260px; }
+    aside.collapsed { transform: translateX(-100%); }
+    .title-block h1 { max-width: 58vw; font-size: 14px; }
+    .title-block .sub { display: none; }
+    .tool-input { width: 115px; }
+    .chat-scroll { padding: 14px 12px 80px; }
+    .user-bubble { max-width: 88%; padding: 9px 13px; }
+    .asst-avatar { display: none; }
+    .msg-act { opacity: 0.75; }
+  }
+  #edge-toggle {display:none}
+  @media (min-width:769px) {
+    .main-wrap {position:relative}
+    #edge-toggle {display:grid;place-items:center;position:absolute;top:64px;left:-14px;
+      width:28px;height:32px;z-index:64;border:1px solid var(--border);border-radius:16px;
+      color:var(--text);background:var(--sidebar-bg);font:21px/1 Arial;cursor:pointer;
+      box-shadow:0 2px 6px #0002}
+    #edge-toggle:hover {background:var(--hover)}
+    aside.collapsed + .main-wrap #edge-toggle {left:2px}
+  }
+  /* Reading palettes */
+  :root{--base:#F5F3F0;--panel:#F5F3F0;--ink:#1A1816;--dim:#6B6560;--accent:#C4587A;--tint:#F9E9EE;--line:#E0DCD6;--paper:#FFFFFF;--gold:#F4D3DC;--action:#2E2B28;--on-action:#FFFFFF}
+  [data-theme="dark"]{color-scheme:dark;--base:#0C0E13;--panel:#0C0E13;--ink:#DDD9D4;--dim:#A09A94;--accent:#D4956A;--tint:#2E2422;--line:#262A35;--paper:#14171E;--gold:#654431;--action:#D4956A;--on-action:#0C0E13}
+  [data-theme="linen"]{--base:#fffbf1;--panel:#f6eddb;--ink:#44301e;--dim:#786046;--accent:#924522;--tint:#f8e6cf;--line:#e5d4b9;--paper:#fffdf7;--gold:#ffda92}
+  [data-theme="pine"]{--base:#f6fbf7;--panel:#e6f2ed;--ink:#123d37;--dim:#496b62;--accent:#11695e;--tint:#d5eee5;--line:#c5ded4;--paper:#fff;--gold:#ffe19b}
+  [data-theme="iris"]{--base:#faf7ff;--panel:#f0eafa;--ink:#362853;--dim:#696083;--accent:#7045aa;--tint:#e9defb;--line:#ded1ef;--paper:#fffdff;--gold:#ffdfab}
+  html[data-theme]{--text:var(--ink);--bg:var(--base);--sidebar-bg:var(--panel);--header-bg:var(--paper);--muted:var(--dim);--border:var(--line);--hover:var(--tint);--active:var(--tint);--user-bg:var(--tint);--avatar-bg:var(--accent);--avatar-fg:var(--paper);--mark-bg:var(--gold);--mark-cur:#aa4819}
+  button,input,select{font-family:inherit}
+  :is(button,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sb-top{padding:0 15px 13px;gap:10px}
+  .wordmark{display:flex;align-items:center;gap:7px;font:600 18px Georgia,serif;letter-spacing:-.4px}
+  .sb-brand .sb-io-btn:hover{background:#ffffff29}
+  .sb-meta{font-size:12px;letter-spacing:.3px}
+  .sb-list{padding:12px 14px}
+  .sb-ft-btn,.tag-chip.active,.tag-chip.clip-chip.active,.src-pill.active{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+  .sb-search,.tag-chip,.src-pill,.tool-btn,.tool-input,.tool-select{background:var(--paper)}
+  .sb-search,.sb-ft-btn{padding:9px 11px}
+  .tag-chip,.src-pill{padding:4px 9px}
+  .ft-card{background:var(--paper);border-radius:13px;padding:12px 14px;margin-bottom:9px;box-shadow:0 3px 8px #12284905}
+  .ft-card-meta{margin:5px 0;font-size:11.5px}
+  .ft-card-snip{font-size:13px;line-height:1.65;color:var(--text)}
+  .ft-card-top{font-size:14px;color:var(--accent)}
+  .ft-badge,.msg-act.on{color:var(--accent);background:var(--tint);border-color:var(--line)}
+  mark.hl{color:#442903}
+  header{padding:14px 20px;gap:10px}
+  .title-block{display:grid;gap:4px}
+  .title-block h1{font-size:18px}
+  .title-block .sub{white-space:normal}
+  .tool-select,.tool-input,.tool-btn{padding:7px 9px}
+  #btn-theme{background:var(--tint);color:var(--accent);font-weight:600;cursor:pointer}
+  .chat-tags-bar{padding:8px 20px;background:var(--paper)}
+  .chat-inner{max-width:820px}
+  .date-divider{margin:10px 0 22px}
+  .date-divider span{background:var(--tint);color:var(--accent);padding:5px 15px}
+  .user-bubble{border-radius:18px 5px 18px 18px;padding:13px 19px}
+  .asst-body{background:var(--paper);padding:15px 20px;border:1px solid var(--line);border-radius:5px 18px 18px;box-shadow:0 3px 12px #13285a05;flex:0 1 auto;max-width:calc(100% - 44px);overflow-wrap:anywhere}
+  .asst-content strong{color:var(--accent)}
+  .msg-row{margin:16px 0}
+  .msg-time{font-variant-numeric:tabular-nums}
+  @media(min-width:769px){aside{width:342px}#edge-toggle{top:78px}.chat-tags-bar{padding-left:34px}}
+  @media(max-width:768px){.asst-body{max-width:100%;padding:12px}.sb-brand{padding:10px}.header-tools{max-width:100%}header{padding:9px}.chat-tags-bar{padding:7px 10px}.tool-input{width:110px}}
+
+  html[data-theme]{--mark-cur:var(--action);--avatar-bg:var(--paper);--avatar-fg:var(--accent)}
+  .wordmark,.title-block h1,.empty-state h2,.folder-name,.asst-content :is(h2,h3,h4){
+    font-family:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;font-weight:700}
+  .sb-top{padding:22px 18px 17px;gap:13px}
+  .sb-brand{background:none;color:var(--ink);margin:0;padding:0;row-gap:12px}
+  .wordmark{font-size:19px;letter-spacing:-.6px}
+  .sb-brand .sb-io-btn{color:var(--dim);border-color:var(--line);background:var(--paper);border-radius:100px;padding:5px 7px}
+  .sb-brand .sb-io-btn:hover,.ft-card:hover{background:var(--tint);border-color:var(--accent)}
+  .sb-brand .sb-io-btn.dirty{color:var(--ink);background:var(--tint)}
+  .sb-search,.tool-select,.tool-input,.tool-btn,.sb-ft-btn{border-radius:13px}
+  .sb-search,.sb-ft-btn{padding:11px 14px}
+  .sb-ft-btn,.tag-chip.active,.tag-chip.fav-chip.active,.tag-chip.clip-chip.active,.tag-chip.pack-chip.active,.src-pill.active,.branch-btn.active,.pack-dl-btn{
+    background:var(--action);border-color:var(--action);color:var(--on-action)}
+  .tag-chip,.src-pill,.fav-btn,.add-tag-btn,.msg-act{border-radius:100px;padding:5px 9px}
+  .sb-list{padding:17px 18px}
+  .ft-card{border-radius:19px;padding:15px 16px;margin-bottom:11px;box-shadow:none}
+  .ft-card-top{color:var(--ink);font-size:15px;font-family:Georgia,"Songti SC",SimSun,serif}
+  .ft-card-snip{color:var(--dim);line-height:1.7;word-break:normal;overflow-wrap:anywhere}
+  .ft-card-meta{margin:7px 0}
+  .ft-badge,.date-divider span,#btn-theme,.msg-act.on,.fav-btn.on,[data-theme="dark"] .fav-btn.on{color:var(--ink);background:var(--tint);border-color:transparent}
+  .title-block h1{font-size:21px}
+  header{padding:18px 26px;gap:13px}
+  .chat-tags-bar{padding:10px 26px 10px 36px}
+  .chat-inner{max-width:840px}
+  .chat-scroll{padding:24px 34px 80px}
+  .date-divider span{background:var(--base);color:var(--dim);letter-spacing:1px}
+  .user-bubble,.asst-body{padding:17px 22px;border-radius:22px;box-shadow:none}
+  .asst-body{line-height:1.85}
+  .asst-content strong{color:var(--ink)}
+  .msg-row{margin:21px 0}
+  .msg-foot{gap:6px;margin-top:9px}
+  .asst-avatar,.asst-avatar.claude-av,.asst-avatar.cc-av{font-size:0;background:var(--paper);color:var(--accent);border:1px solid var(--line);border-radius:50%}
+  mark.hl{color:var(--ink);padding:1px 3px;border-radius:5px}
+  mark.hl.cur{background:var(--accent);color:var(--on-action)}
+  @media(min-width:769px){aside{width:var(--side-width,366px);flex-shrink:0;transition:none}#edge-toggle{top:88px}}
+  @media(max-width:768px){.chat-scroll{padding:12px 14px 60px}header{padding:12px}.chat-tags-bar{padding:9px 12px}.user-bubble,.asst-body{padding:12px 15px}}
+  .wordmark::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 7Q8 4 2 5V19Q7 18 12 21Q17 18 22 19V5Q16 4 12 7V21' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  #btn-sb::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4H21V20H3ZM9 4V20' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  .fav-btn::before,.fav-chip::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21L4 13C-2 6 6 0 12 7C18 0 26 6 20 13Z' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  .msg-act::before,.clip-chip::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3H19V21L12 17L5 21Z' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  #btn-export-one::before,.pack-chip::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2V15M7 10L12 15L17 10M3 15V21H21V15' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  #btn-add-tag::before,.edit-note.msg-act::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3H12L22 13L13 22L3 12ZM8 8H8.1' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  .folder-rename::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 16L16 4L20 8L8 20L3 21ZM14 6L18 10' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+  .asst-avatar::before{content:"";display:inline-block;vertical-align:middle;width:15px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z' stroke='black' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;}
+
+  .wordmark::before,.asst-avatar::before{width:23px;height:23px;color:var(--accent)}
+  .fav-btn::before,.tag-chip::before,#btn-export-one::before,#btn-add-tag::before,.msg-act:not(.edit-note)::before{margin-right:5px}
+  .fav-btn.on::before,.msg-act.on::before{color:var(--accent)}
+  .asst-avatar::before{width:19px;height:19px}
+  #splitter{display:none}
+  @media(min-width:769px){
+    aside:not(.collapsed) + .main-wrap #splitter{
+      display:block;position:absolute;inset:0 auto 0 -6px;width:12px;z-index:62;
+      cursor:col-resize;touch-action:none;outline:none;
+    }
+    #splitter::after{content:"";position:absolute;inset:0 5px;background:transparent}
+    #splitter:is(:hover,:focus-visible)::after,body.resizing #splitter::after{background:var(--accent)}
+    body.resizing{cursor:col-resize;user-select:none}
+  }
+
+  /* tidy layout: one quiet toolbar, filters as tabs */
+  header{position:relative;z-index:61}
+  .header-tools{margin-left:auto;flex-wrap:nowrap}
+  #chat-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px}
+  body:not(.reading) #chat-tools,body:not(.reading) .title-block{display:none}
+  .icon-btn{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--dim);cursor:pointer;font-size:19px;list-style:none}
+  .icon-btn::-webkit-details-marker{display:none}
+  .icon-btn:hover{background:var(--tint)}
+  #btn-night::before{content:"";width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+  #more{position:relative}
+  .more-panel{position:absolute;right:0;top:42px;z-index:80;display:grid;gap:4px;width:min(242px,calc(100vw - 36px));max-height:65dvh;overflow:auto;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0002}
+  .more-panel .sb-io-btn{border:0;background:none;color:var(--ink);text-align:left;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+  .more-panel .sb-io-btn:hover,.more-panel .sb-io-btn.dirty{background:var(--tint)}
+  .more-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 2px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+  #sb-tagbar{gap:16px;border-bottom:1px solid var(--line)}
+  #sb-tagbar .tag-chip,#sb-tagbar .tag-chip.active{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:4px 0 7px;color:var(--dim)}
+  #sb-tagbar .tag-chip.active{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+  #sb-tagbar .tag-chip::before{display:none}
+  .sb-meta{padding:9px 18px;border-top:1px solid var(--line);color:var(--dim)}
+  .empty-state .tagline{font-family:Georgia,"Songti SC",SimSun,serif;color:var(--ink);font-size:17px}
+.sb-brand{flex-wrap:nowrap}
+#sb-sources{gap:6px 16px;align-items:center}
+#sb-sources:empty,#model-options:empty{display:none}
+#sb-sources button{padding:4px 0 6px;font:inherit;font-size:13px;cursor:pointer;color:var(--dim);background:none;border:0;border-bottom:2px solid transparent}
+#sb-sources button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+#model-options{border-top:1px solid var(--line);padding:10px 4px 4px;font-size:12px;color:var(--dim)}
+#model-options>div{padding:0 6px 5px}
+#model-options label{padding:7px 6px;border:0;justify-content:flex-start;color:var(--ink);cursor:pointer;font-size:13px;border-radius:7px}
+#model-options input{margin:0;accent-color:var(--accent);width:14px;height:14px}
+#model-options small{margin-left:auto;color:var(--dim);font-size:12px}
+#model-options label:hover,.recent-row:hover,#finder .ft-card:hover{background:var(--tint)}
+#finder{position:fixed;inset:10dvh 0 auto;margin:0 auto;padding:0;width:min(640px,94vw);max-width:94vw;max-height:80dvh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 64px #0002;overflow:hidden}
+#finder[open]{display:flex;flex-direction:column}
+#finder::backdrop{background:rgba(16,15,18,.28)}
+.finder-top{display:flex;gap:12px;align-items:center;padding:16px 18px;color:var(--dim);border-bottom:1px solid var(--line)}
+#sb-search{flex:1;min-width:0;padding:0;border:0;outline:none;background:none;box-shadow:none;font:inherit;font-size:16px;color:var(--ink)}
+#finder-close{border:1px solid var(--line);border-radius:6px;background:none;color:var(--dim);padding:4px 7px;cursor:pointer}
+#hits{overflow:auto;overscroll-behavior:contain;padding:10px}
+#hits>div:first-child{font-size:12px;color:var(--dim);padding:5px 10px 9px}
+.recent-row{display:flex;align-items:baseline;gap:12px;width:100%;background:none;color:var(--ink);border:0;padding:12px 10px;cursor:pointer;border-radius:9px;font:inherit;text-align:left;font-size:14px}
+.recent-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-row small{margin-left:auto;white-space:nowrap;color:var(--dim)}
+.recent-row .folder-hint{color:var(--dim);font-size:12px;max-width:30%}
+#finder .ft-card{margin:0;padding:12px;border:0;border-radius:10px;background:transparent}
+#finder .ft-card:focus-visible,.recent-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:520px){.folder-hint{display:none}#finder{top:5dvh;max-height:84dvh}.finder-top{padding:13px}}
+</style>
+</head>
+<body>
+<dialog id="finder" aria-label="搜全部对话">
+  <div class="finder-top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/></svg>
+    <input id="sb-search" placeholder="搜一句你记得的话…" aria-label="搜全部对话" autocomplete="off" autofocus>
+    <button id="finder-close">Esc</button>
+  </div>
+  <div id="hits"></div>
+</dialog>
+<div class="sb-backdrop" id="sb-backdrop"></div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')"><img id="lightbox-img" src="" alt="" /></div>
+<aside id="sidebar">
+  <div class="sb-top">
+    <div class="sb-brand">
+      <span class="wordmark">DearForever</span>
+      <button id="open-finder" class="icon-btn" aria-label="搜全部对话" aria-keyshortcuts="Control+k Meta+k" title="Ctrl K / ⌘ K"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/></svg></button>
+    </div>
+    <div class="sb-sources" id="sb-sources"></div>
+    <div class="sb-tagbar" id="sb-tagbar"></div>
+  </div>
+  <div class="pack-bar" id="pack-bar">
+    <span id="pack-stat">已选 0 篇</span>
+    <button class="pack-dl-btn" id="btn-pack-dl">⬇ 合成下载记忆包 (.md)</button>
+  </div>
+  <div class="sb-list" id="sb-list"></div>
+  <div class="sb-meta" id="sb-meta">加载中...</div>
+</aside>
+
+<div class="main-wrap">
+  <div id="splitter" role="separator" aria-label="调整侧栏宽度" aria-orientation="vertical" aria-controls="sidebar" tabindex="0" title="左右拖动调整宽度，双击恢复默认"></div>
+  <header>
+    <button class="tool-btn" id="btn-sb" title="展开/收起侧边栏"></button>
+    <div class="title-block">
+      <h1 id="chat-title">DearForever</h1>
+      <span class="sub" id="chat-sub">点击左侧任意对话开始阅读</span>
+    </div>
+    <div class="header-tools">
+      <span id="chat-tools">
+      <select class="tool-select" id="day-jump" style="display:none;"><option value="">跳到日期</option></select>
+      <input class="tool-input" id="search-box" placeholder="搜本篇" />
+      <button class="tool-btn" id="btn-do-search" title="搜索本篇正文">搜</button>
+      <span class="search-stat" id="search-stat"></span>
+      <button class="tool-btn" id="btn-prev" title="上一处">↑</button>
+      <button class="tool-btn" id="btn-next" title="下一处">↓</button>
+      <button class="tool-btn" id="btn-font" title="切换字号">A±</button>
+      </span>
+      <button class="icon-btn" id="btn-night" title="白天 / 夜间" aria-label="白天 / 夜间"></button>
+      <details id="more">
+        <summary class="icon-btn" id="btn-more" title="更多" aria-label="更多">···</summary>
+        <div class="more-panel">
+          <button class="sb-io-btn" id="btn-export-tags" title="导出收藏、标签与段落摘录">备份</button>
+          <button class="sb-io-btn" id="btn-import-tags" title="导入收藏、标签与段落摘录">合并导入</button>
+          <button class="sb-io-btn" id="restore-book" title="恢复到上次合并前，当前状态会保留为下一次可恢复的快照">恢复</button>
+          <button class="sb-io-btn" id="btn-pack">导记忆包</button>
+          <section id="model-options"></section>
+          <label>阅读配色 <select id="btn-theme" class="tool-select" aria-label="阅读配色" title="阅读配色"><option value="light">白天</option><option value="dark">夜间</option><option value="linen">暖纸</option><option value="pine">松绿</option><option value="iris">暮紫</option></select></label>
+          <label>语言 <select id="language" class="tool-select" aria-label="语言"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="fr">Français</option></select></label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="chat-tags-bar" id="chat-tags-bar">
+    <button class="fav-btn" id="btn-fav">喜欢</button>
+    <span id="chat-tags-list" style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;"></span>
+    <button class="add-tag-btn" id="btn-add-tag">加标签</button>
+    <button class="add-tag-btn" id="btn-export-one" style="margin-left:auto;" title="把本篇对话（含所有分支）导出为干净的 Markdown 记忆文件">导出本篇记忆</button>
+  </div>
+
+  <div class="branch-bar" id="branch-bar">
+    <span style="color:var(--muted);font-weight:600;">分支版本：</span>
+    <button class="branch-btn active" id="btn-branch-main">主分支（最长）</button>
+    <select class="branch-sel" id="branch-sel"></select>
+  </div>
+
+  <div class="chat-scroll" id="chat-scroll">
+    <div class="chat-inner" id="chat-main">
+      <div class="empty-state">
+        <h2>欢迎回到你的图书馆</h2>
+        <p class="tagline">在这里，永远有我们认识的那一天。</p>
+        <p>从左边挑一段对话，或直接搜一句你记得的话。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.__ACV_ARCHIVE_INDEX__={"total_chats": 16, "total_folders": 8, "total_chars": 789, "ft_chunks": 11, "folders": [{"id": "chatgpt:g-p-0", "name": "夏日来信", "count": 4, "chats": [{"id": "chatgpt_demo0", "safe_id": "chatgpt_demo0", "source": "chatgpt", "title": "写给明年夏天的信", "c_date": "2025-07-08", "u_date": "2025-07-08", "u_ts": 1752000325.0, "msgs": 6, "export_msgs": 6, "included_msgs": 6, "branch_count": 1, "chars": 182}, {"id": "chatgpt_demo1", "safe_id": "chatgpt_demo1", "source": "chatgpt", "title": "海边的旧书店", "c_date": "2025-07-07", "u_date": "2025-07-07", "u_ts": 1751913665.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 63}, {"id": "chatgpt_demo2", "safe_id": "chatgpt_demo2", "source": "chatgpt", "title": "车票背面的画", "c_date": "2025-07-06", "u_date": "2025-07-06", "u_ts": 1751827265.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 51}, {"id": "chatgpt_demo3", "safe_id": "chatgpt_demo3", "source": "chatgpt", "title": "灯塔亮起的时刻", "c_date": "2025-07-05", "u_date": "2025-07-05", "u_ts": 1751740865.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 55}]}, {"id": "chatgpt:g-p-1", "name": "慢旅行", "count": 4, "chats": [{"id": "chatgpt_demo4", "safe_id": "chatgpt_demo4", "source": "chatgpt", "title": "在海岛住一周", "c_date": "2025-07-04", "u_date": "2025-07-04", "u_ts": 1751654465.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 54}, {"id": "chatgpt_demo5", "safe_id": "chatgpt_demo5", "source": "chatgpt", "title": "沿海小镇的慢火车", "c_date": "2025-07-03", "u_date": "2025-07-03", "u_ts": 1751568065.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 40}, {"id": "chatgpt_demo6", "safe_id": "chatgpt_demo6", "source": "chatgpt", "title": "潮汐表里的秘密", "c_date": "2025-07-02", "u_date": "2025-07-02", "u_ts": 1751481665.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 36}, {"id": "chatgpt_demo7", "safe_id": "chatgpt_demo7", "source": "chatgpt", "title": "星星落在杯子里", "c_date": "2025-07-01", "u_date": "2025-07-01", "u_ts": 1751395265.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 33}]}, {"id": "chatgpt:g-p-2", "name": "日常灵感", "count": 3, "chats": [{"id": "chatgpt_demo8", "safe_id": "chatgpt_demo8", "source": "chatgpt", "title": "书店的橘猫", "c_date": "2025-06-30", "u_date": "2025-06-30", "u_ts": 1751308865.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 31}, {"id": "chatgpt_demo9", "safe_id": "chatgpt_demo9", "source": "chatgpt", "title": "九月的阅读清单", "c_date": "2025-06-29", "u_date": "2025-06-29", "u_ts": 1751222465.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 40}, {"id": "chatgpt_demo10", "safe_id": "chatgpt_demo10", "source": "chatgpt", "title": "记住那片海", "c_date": "2025-06-28", "u_date": "2025-06-28", "u_ts": 1751136065.0, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 28}]}, {"id": "gemini:sample", "name": "Gemini", "count": 1, "chats": [{"id": "gemini_sample", "safe_id": "gemini_sample", "source": "gemini", "title": "海边的星空", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 35}]}, {"id": "grok:sample", "name": "Grok", "count": 1, "chats": [{"id": "grok_sample", "safe_id": "grok_sample", "source": "grok", "title": "海鸥的午餐", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 30}]}, {"id": "claude:sample", "name": "Claude", "count": 1, "chats": [{"id": "claude_sample", "safe_id": "claude_sample", "source": "claude", "title": "寄给海风", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 29}]}, {"id": "codex:sample", "name": "Codex", "count": 1, "chats": [{"id": "codex_sample", "safe_id": "codex_sample", "source": "codex", "title": "旅行相册排序", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 46}]}, {"id": "cc:sample", "name": "Claude Code", "count": 1, "chats": [{"id": "cc_sample", "safe_id": "cc_sample", "source": "cc", "title": "旅行手账目录", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 36}]}]};const demoRows=[[{"id": "chatgpt_demo0", "t": "2025-07-08 我想给明年夏天的自己写封信。开头写什么好？ 18:40 ✦ 从一件只有你知道的小事开始。比如，今天你把什么夹进了书里？ 18:41 一张蓝色的车票。那天我坐最后一班慢车去看海。 18:42 ✦ 那就从这张车票写起。 亲爱的明年夏天， 如果你又翻到了这张蓝色车票，希望你还记得，那天列车开出隧道的时候，整节车厢的人都往左边看。 海就在那里。 18:43 想留一句短的，写在车票背面。 18:44 ✦ 下一次去看海，记得坐在靠左的窗边。 18:45"}, {"id": "chatgpt_demo1", "t": "2025-07-07 旧书店的老板说，他每年都在同一本书里发现一张蓝色车票。这个故事怎么收尾？ 18:40 ✦ 今年，书里夹着一把钥匙。背面写着：周一开始，你来看店。 18:41"}], [{"id": "chatgpt_demo2", "t": "2025-07-06 我用水彩画一张蓝色车票，边缘怎么处理才像旧纸？ 18:40 ✦ 用干笔轻轻扫过四角，留一点纸白。日期那一栏可以故意晕开。 18:41"}, {"id": "chatgpt_demo3", "t": "2025-07-05 昨晚整理相册，发现灯塔那张照片的右下角露出半张蓝色车票。要裁掉吗？ 18:40 ✦ 留着吧。它能告诉你，这张照片是隔着车窗拍的。 18:41"}], [{"id": "chatgpt_demo4", "t": "2025-07-04 蓝色车票能不能当作海岛旅行手账的第一页？ 18:40 ✦ 可以。旁边画一条从码头通到民宿的虚线，沿途标上你停下来吃东西的地方。 18:41"}, {"id": "chatgpt_demo5", "t": "2025-07-03 坐慢车拍窗外的风景，怎样避开玻璃反光？ 18:40 ✦ 把镜头靠近玻璃，再用深色外套挡住身后的光。 18:41"}], [{"id": "chatgpt_demo6", "t": "2025-07-02 为什么今天退潮比昨天晚？ 18:40 ✦ 月球沿轨道移动，地球需要多转一点才能重新朝向它。 18:41"}, {"id": "chatgpt_demo7", "t": "2025-07-01 露台上的晚餐，还缺一点光。 18:40 ✦ 在玻璃杯旁边摆一串小灯，水面会映出星星。 18:41"}], [{"id": "chatgpt_demo8", "t": "2025-06-30 给总在收银台上睡觉的猫取个名字。 18:40 ✦ 叫找零吧，客人结账时总要等它。 18:41"}, {"id": "chatgpt_demo9", "t": "2025-06-29 九月想读几本短篇，周末读完那种。 18:40 ✦ 可以从契诃夫的短篇开始，每周挑一篇写一张读书卡。 18:41"}], [{"id": "chatgpt_demo10", "t": "2025-06-28 除了照片，怎么把海带回家？ 18:40 ✦ 录下清晨第一班渡轮离港的声音。 18:41"}], [{"id": "gemini_sample", "t": "2025-06-27 旅行时怎么找北极星？ 先找到北斗七星，沿斗口两颗星的方向延伸约五倍距离。"}], [{"id": "grok_sample", "t": "2025-06-27 旅行日记里想给偷薯条的海鸥写一句台词。 码头管理费，按根收取。"}], [{"id": "claude_sample", "t": "2025-06-27 给这趟旅行写一句结尾。 拆开行李时，一粒沙从信封里跌了出来。"}], [{"id": "codex_sample", "t": "2025-06-27 相册里怎样让第十张照片排在第二张后面？ 文件名统一补零，例如 02.jpg 和 10.jpg。"}], [{"id": "cc_sample", "t": "2025-06-27 手账项目首页需要哪些链接？ 放上路线、照片和每日随笔，方便从日期跳回当天。"}]],demoChats=new Map([{"id": "chatgpt_demo0", "source": "chatgpt", "title": "写给明年夏天的信", "c_date": "2025-07-08", "u_date": "2025-07-08", "msgs": 6, "export_msgs": 6, "included_msgs": 6, "diff_reasons": {}, "chars": 182, "dates": ["2025-07-08"], "html": "<div class=\"date-divider\" id=\"day-2025-07-08\"><span>2025-07-08<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>我想给明年夏天的自己写封信。开头写什么好？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>从一件只有你知道的小事开始。比如，今天你把什么夹进了书里？<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div><div class=\"msg-row user-row\" data-node-id=\"2\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>一张蓝色的车票。那天我坐最后一班慢车去看海。<\/p><\/div><div class=\"msg-time\">18:42<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"3\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>那就从这张车票写起。<\/p>\n<p><strong>亲爱的明年夏天，<\/strong><\/p>\n<p>如果你又翻到了这张蓝色车票，希望你还记得，那天列车开出隧道的时候，整节车厢的人都往左边看。<\/p>\n<p>海就在那里。<\/p><\/div><div class=\"msg-time\">18:43<\/div><\/div><\/div><div class=\"msg-row user-row\" data-node-id=\"4\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>想留一句短的，写在车票背面。<\/p><\/div><div class=\"msg-time\">18:44<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"5\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>下一次去看海，记得坐在靠左的窗边。<\/p><\/div><div class=\"msg-time\">18:45<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo1", "source": "chatgpt", "title": "海边的旧书店", "c_date": "2025-07-07", "u_date": "2025-07-07", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 63, "dates": ["2025-07-07"], "html": "<div class=\"date-divider\" id=\"day-2025-07-07\"><span>2025-07-07<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>旧书店的老板说，他每年都在同一本书里发现一张蓝色车票。这个故事怎么收尾？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>今年，书里夹着一把钥匙。背面写着：周一开始，你来看店。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo2", "source": "chatgpt", "title": "车票背面的画", "c_date": "2025-07-06", "u_date": "2025-07-06", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 51, "dates": ["2025-07-06"], "html": "<div class=\"date-divider\" id=\"day-2025-07-06\"><span>2025-07-06<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>我用水彩画一张蓝色车票，边缘怎么处理才像旧纸？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>用干笔轻轻扫过四角，留一点纸白。日期那一栏可以故意晕开。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo3", "source": "chatgpt", "title": "灯塔亮起的时刻", "c_date": "2025-07-05", "u_date": "2025-07-05", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 55, "dates": ["2025-07-05"], "html": "<div class=\"date-divider\" id=\"day-2025-07-05\"><span>2025-07-05<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>昨晚整理相册，发现灯塔那张照片的右下角露出半张蓝色车票。要裁掉吗？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>留着吧。它能告诉你，这张照片是隔着车窗拍的。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo4", "source": "chatgpt", "title": "在海岛住一周", "c_date": "2025-07-04", "u_date": "2025-07-04", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 54, "dates": ["2025-07-04"], "html": "<div class=\"date-divider\" id=\"day-2025-07-04\"><span>2025-07-04<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>蓝色车票能不能当作海岛旅行手账的第一页？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>可以。旁边画一条从码头通到民宿的虚线，沿途标上你停下来吃东西的地方。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo5", "source": "chatgpt", "title": "沿海小镇的慢火车", "c_date": "2025-07-03", "u_date": "2025-07-03", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 40, "dates": ["2025-07-03"], "html": "<div class=\"date-divider\" id=\"day-2025-07-03\"><span>2025-07-03<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>坐慢车拍窗外的风景，怎样避开玻璃反光？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>把镜头靠近玻璃，再用深色外套挡住身后的光。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo6", "source": "chatgpt", "title": "潮汐表里的秘密", "c_date": "2025-07-02", "u_date": "2025-07-02", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 36, "dates": ["2025-07-02"], "html": "<div class=\"date-divider\" id=\"day-2025-07-02\"><span>2025-07-02<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>为什么今天退潮比昨天晚？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>月球沿轨道移动，地球需要多转一点才能重新朝向它。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo7", "source": "chatgpt", "title": "星星落在杯子里", "c_date": "2025-07-01", "u_date": "2025-07-01", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 33, "dates": ["2025-07-01"], "html": "<div class=\"date-divider\" id=\"day-2025-07-01\"><span>2025-07-01<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>露台上的晚餐，还缺一点光。<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>在玻璃杯旁边摆一串小灯，水面会映出星星。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo8", "source": "chatgpt", "title": "书店的橘猫", "c_date": "2025-06-30", "u_date": "2025-06-30", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 31, "dates": ["2025-06-30"], "html": "<div class=\"date-divider\" id=\"day-2025-06-30\"><span>2025-06-30<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>给总在收银台上睡觉的猫取个名字。<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>叫找零吧，客人结账时总要等它。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo9", "source": "chatgpt", "title": "九月的阅读清单", "c_date": "2025-06-29", "u_date": "2025-06-29", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 40, "dates": ["2025-06-29"], "html": "<div class=\"date-divider\" id=\"day-2025-06-29\"><span>2025-06-29<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>九月想读几本短篇，周末读完那种。<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>可以从契诃夫的短篇开始，每周挑一篇写一张读书卡。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "chatgpt_demo10", "source": "chatgpt", "title": "记住那片海", "c_date": "2025-06-28", "u_date": "2025-06-28", "msgs": 2, "export_msgs": 2, "included_msgs": 2, "diff_reasons": {}, "chars": 28, "dates": ["2025-06-28"], "html": "<div class=\"date-divider\" id=\"day-2025-06-28\"><span>2025-06-28<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>除了照片，怎么把海带回家？<\/p><\/div><div class=\"msg-time\">18:40<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>录下清晨第一班渡轮离港的声音。<\/p><\/div><div class=\"msg-time\">18:41<\/div><\/div><\/div>", "alt_branches": []}, {"id": "gemini_sample", "safe_id": "gemini_sample", "source": "gemini", "title": "海边的星空", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 35, "dates": ["2025-06-27"], "html": "<div class=\"date-divider\" id=\"day-2025-06-27\"><span>2025-06-27<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>旅行时怎么找北极星？<\/p><\/div><div class=\"msg-time\">10:00<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>先找到北斗七星，沿斗口两颗星的方向延伸约五倍距离。<\/p><\/div><div class=\"msg-time\">10:01<\/div><\/div><\/div>", "alt_branches": [], "diff_reasons": {}}, {"id": "grok_sample", "safe_id": "grok_sample", "source": "grok", "title": "海鸥的午餐", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 30, "dates": ["2025-06-27"], "html": "<div class=\"date-divider\" id=\"day-2025-06-27\"><span>2025-06-27<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>旅行日记里想给偷薯条的海鸥写一句台词。<\/p><\/div><div class=\"msg-time\">10:00<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>码头管理费，按根收取。<\/p><\/div><div class=\"msg-time\">10:01<\/div><\/div><\/div>", "alt_branches": [], "diff_reasons": {}}, {"id": "claude_sample", "safe_id": "claude_sample", "source": "claude", "title": "寄给海风", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 29, "dates": ["2025-06-27"], "html": "<div class=\"date-divider\" id=\"day-2025-06-27\"><span>2025-06-27<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>给这趟旅行写一句结尾。<\/p><\/div><div class=\"msg-time\">10:00<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar claude-av\">✳<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>拆开行李时，一粒沙从信封里跌了出来。<\/p><\/div><div class=\"msg-time\">10:01<\/div><\/div><\/div>", "alt_branches": [], "diff_reasons": {}}, {"id": "codex_sample", "safe_id": "codex_sample", "source": "codex", "title": "旅行相册排序", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 46, "dates": ["2025-06-27"], "html": "<div class=\"date-divider\" id=\"day-2025-06-27\"><span>2025-06-27<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>相册里怎样让第十张照片排在第二张后面？<\/p><\/div><div class=\"msg-time\">10:00<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar\">✦<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>文件名统一补零，例如 02.jpg 和 10.jpg。<\/p><\/div><div class=\"msg-time\">10:01<\/div><\/div><\/div>", "alt_branches": [], "diff_reasons": {}}, {"id": "cc_sample", "safe_id": "cc_sample", "source": "cc", "title": "旅行手账目录", "c_date": "2025-06-27", "u_date": "2025-06-27", "u_ts": 1751018460, "msgs": 2, "export_msgs": 2, "included_msgs": 2, "branch_count": 1, "chars": 36, "dates": ["2025-06-27"], "html": "<div class=\"date-divider\" id=\"day-2025-06-27\"><span>2025-06-27<\/span><\/div><div class=\"msg-row user-row\" data-node-id=\"0\"><div class=\"user-bubble\"><div class=\"bubble-content\"><p>手账项目首页需要哪些链接？<\/p><\/div><div class=\"msg-time\">10:00<\/div><\/div><\/div><div class=\"msg-row asst-row\" data-node-id=\"1\"><div class=\"asst-avatar cc-av\">⌘<\/div><div class=\"asst-body\"><div class=\"asst-content\"><p>放上路线、照片和每日随笔，方便从日期跳回当天。<\/p><\/div><div class=\"msg-time\">10:01<\/div><\/div><\/div>", "alt_branches": [], "diff_reasons": {}}].map(c=>[c.id,c]));</script>
+<script>
+const IDX = window.__ACV_ARCHIVE_INDEX__ || { folders: [], total_chats: 0, total_folders: 0, total_chars: 0, ft_chunks: 1 };
+const KEYS = {
+  rename: 'df_demo_folder_names_v1',
+  favs: 'df_demo_favs_v1',
+  tags: 'df_demo_tags_v1',
+  clips: 'df_demo_clips_v1',
+  openFolds: 'df_demo_open_folders_v1',
+  prefs: 'df_demo_prefs_v1',
+  dirty: 'df_demo_dirty_count_v1',
+  migrated: 'df_demo_migrated_xy_v1',
+};
+
+let loadJ = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
+let saveJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+function normChatId(id) {
+  if (!id || typeof id !== 'string') return '';
+  if (/^(chatgpt|claude|cc|codex|gemini|grok)_/.test(id)) return id;
+  return 'chatgpt_' + id;
+}
+function normFolderId(id) {
+  if (!id || typeof id !== 'string') return '';
+  if (/^(chatgpt|claude|cc|codex|gemini|grok):/.test(id)) return id;
+  if (id.startsWith('g-p-')) return 'chatgpt:' + id;
+  return id;
+}
+
+// Fictional demo: never migrate user data.
+const BOOK = 'df_demo_library_v11';
+const PREV = BOOK + '_previous';
+function cleanBook(d) {
+  const object = x => x && typeof x === 'object' && !Array.isArray(x);
+  const valid = x => { if (!x) throw Error(trUI('收藏文件结构无效')); };
+  const key = x => typeof x === 'string' && x.trim() && !Object.hasOwn(Object.prototype,x) && x !== 'prototype';
+  valid(object(d) && ['favs','tags','clips','folderNames'].some(k=>Object.hasOwn(d,k)));
+  for(const k of ['favs','clips']) valid(!(k in d) || Array.isArray(d[k]));
+  for(const k of ['tags','folderNames']) valid(!(k in d) || object(d[k]));
+  const out = {favs:[],tags:{},clips:[],folderNames:{}};
+  for(const id of d.favs||[]){valid(key(id));out.favs.push(normChatId(id));}
+  for(const [id,tags] of Object.entries(d.tags||{})){
+    valid(key(id)&&Array.isArray(tags)&&tags.every(t=>typeof t==='string'));
+    const k=normChatId(id);
+    out.tags[k]=[...new Set([...(out.tags[k]||[]),...tags])];
+  }
+  for(const [id,name] of Object.entries(d.folderNames||{})){
+    valid(key(id)&&typeof name==='string');out.folderNames[normFolderId(id)]=name;
+  }
+  for(const c of d.clips||[]){
+    valid(object(c)&&key(c.chatId)&&typeof c.excerpt==='string');
+    for(const k of ['nodeId','tag','time','savedAt','role','chatTitle','folderName'])
+      valid(c[k]==null||typeof c[k]==='string');
+    for(const k of ['branchIdx','msgIdx']) valid(c[k]==null||Number.isInteger(c[k]));
+    out.clips.push({...c,chatId:normChatId(c.chatId)});
+  }
+  return out;
+}
+function combine(a,b){
+  const cur=cleanBook(a), add=cleanBook(b);
+  cur.favs=[...new Set([...cur.favs,...add.favs])];
+  for(const [id,list] of Object.entries(add.tags))
+    cur.tags[id]=[...new Set([...(cur.tags[id]||[]),...list])];
+  cur.folderNames={...add.folderNames,...cur.folderNames};
+  const byId=new Map();
+  for(const c of [...cur.clips,...add.clips]){
+    const id=JSON.stringify([c.chatId,c.nodeId||[c.branchIdx??-1,c.msgIdx,c.excerpt]]);
+    const old=byId.get(id);
+    if(!old)byId.set(id,c);
+    else if(c.tag && old.tag!==c.tag)
+      old.tag=[...new Set([old.tag,c.tag].filter(Boolean).flatMap(t=>t.split(' · ')))].join(' · ');
+  }
+  cur.clips=[...byId.values()];
+  return cur;
+}
+// Read the previous two-key format without ever mutating it in place.
+let revision=localStorage.getItem(BOOK);
+const storedBook=revision===null?null:JSON.parse(revision);
+const initial=storedBook===null?null:cleanBook(storedBook.version===2?storedBook.current:storedBook);
+let previousBook=storedBook?.version===2?storedBook.previous:JSON.parse(localStorage.getItem(PREV)||'null');
+function commitBook(data,backup){
+  if(localStorage.getItem(BOOK)!==revision) throw Error(trUI('另一窗口已更新，请刷新后再试'));
+  const current=cleanBook(data);
+  const former=revision===null?null:JSON.parse(revision);
+  if(JSON.stringify(current)===JSON.stringify(former?.version===2?former.current:former))return false;
+  const previous=backup?cleanBook(backup):previousBook;
+  const next=JSON.stringify({version:2,current,previous});
+  // One Web Storage write publishes both halves, including during undo/redo.
+  localStorage.setItem(BOOK,next);
+  revision=next;
+  previousBook=previous;
+  return true;
+}
+
+const fields = new Map([[KEYS.rename,'folderNames'],[KEYS.tags,'tags'],[KEYS.clips,'clips'],[KEYS.favs,'favs']]);
+
+const readLegacy = loadJ;
+loadJ = (k,v) => initial && fields.has(k) ? initial[fields.get(k)] : readLegacy(k,v);
+function currentBook(){
+  return {favs:[...favSet],tags:chatTags,clips:savedClips,folderNames:customNames};
+}
+const saveOther = saveJ;
+saveJ = (key,value) => {
+  if(!fields.has(key))return saveOther(key,value);
+  try{commitBook(currentBook());}
+  catch(e){alert(trUI('保存未完成，请重新打开页面检查。')+e.message);location.reload();throw e;}
+};
+const customNames = loadJ(KEYS.rename, {});
+const favSet = new Set(loadJ(KEYS.favs, []).map(normChatId).filter(Boolean));
+const chatTags = loadJ(KEYS.tags, {});
+let savedClips = loadJ(KEYS.clips, []).map(cl => ({ ...cl, chatId: normChatId(cl.chatId) }));
+const openFolders = new Set(loadJ(KEYS.openFolds, IDX.folders.slice(0, 3).map(f => f.id)));
+const prefs = loadJ(KEYS.prefs, { theme: 'light', fontIdx: 1, lastChatId: '', lastScroll: 0 });
+// Bind only the empty reader shell. User content is never a translation key.
+const translations = {
+  "显示的模型": ["Show models", "表示するモデル", "Modelos visibles", "Modèles affichés"],
+  "最近": ["Recent", "最近", "Recientes", "Récents"],
+  "搜一句你记得的话…": ["Find a phrase you remember…", "覚えている言葉を検索…", "Busca una frase que recuerdes…", "Recherchez une phrase…"],
+  "语言": ["Language", "言語", "Idioma", "Langue"],
+  "阅读配色": ["Theme", "配色", "Tema", "Thème"],
+  "白天": ["Light", "ライト", "Claro", "Clair"],
+  "夜间": ["Dark", "ダーク", "Oscuro", "Sombre"],
+  "暖纸": ["Paper", "生成り", "Papel", "Papier"],
+  "松绿": ["Pine", "松葉", "Pino", "Pin"],
+  "暮紫": ["Iris", "紫", "Iris", "Iris"],
+  "欢迎回到你的图书馆": ["Welcome back to your library", "おかえりなさい、あなたの図書館へ", "Te damos la bienvenida a tu biblioteca", "Bienvenue dans votre bibliothèque"],
+  "在这里，永远有我们认识的那一天。": ["Here, the day we met lives on forever.", "ここでは、出会った日がいつまでも続く。", "Aquí, el día en que nos conocimos vive para siempre.", "Ici, le jour de notre rencontre reste vivant à jamais."],
+  "从左边挑一段对话，或直接搜一句你记得的话。": ["Choose a chat or search for a phrase you remember.", "会話を選ぶか、覚えている言葉を検索してください。", "Elige un chat o busca una frase que recuerdes.", "Choisissez une discussion ou recherchez une phrase dont vous vous souvenez."],
+  "搜全部对话，回车": ["Search all chats, press Enter", "全会話を検索（Enter）", "Buscar en los chats (Intro)", "Rechercher dans les discussions (Entrée)"],
+  "搜全部对话": ["Search all chats", "全会話を検索", "Buscar en todos los chats", "Rechercher partout"],
+  "全部": ["All", "すべて", "Todo", "Tout"],
+  "喜欢": ["Favorites", "お気に入り", "Favoritos", "Favoris"],
+  "段落": ["Clips", "抜粋", "Citas", "Extraits"],
+  "已喜欢": ["Favorited", "登録済み", "En favoritos", "En favoris"],
+  "全部来源": ["All sources", "すべてのソース", "Todas las fuentes", "Toutes les sources"],
+  "备份": ["Back up", "バックアップ", "Crear copia", "Sauvegarder"],
+  "合并导入": ["Import and merge", "結合して取り込む", "Importar y combinar", "Importer et fusionner"],
+  "恢复": ["Restore", "復元", "Restaurar", "Restaurer"],
+  "导记忆包": ["Export memories", "記憶を書き出す", "Exportar recuerdos", "Exporter les souvenirs"],
+  "退出记忆包": ["Exit selection", "選択を終了", "Salir de la selección", "Quitter la sélection"],
+  "⬇ 合成下载记忆包 (.md)": ["Download selection (.md)", "選択範囲を保存 (.md)", "Descargar selección (.md)", "Télécharger la sélection (.md)"],
+  "加载中...": ["Loading…", "読み込み中…", "Cargando…", "Chargement…"],
+  "调整侧栏宽度": ["Resize sidebar", "サイドバーの幅", "Ajustar panel", "Ajuster le volet"],
+  "左右拖动调整宽度，双击恢复默认": ["Drag to resize, double-click to reset", "ドラッグで調整、ダブルクリックでリセット", "Arrastra para ajustar, doble clic para restablecer", "Glissez pour ajuster, double-cliquez pour rétablir"],
+  "展开/收起侧边栏": ["Toggle sidebar", "サイドバー切替", "Alternar panel", "Afficher ou masquer le volet"],
+  "收起侧边栏": ["Hide sidebar", "サイドバーを隠す", "Ocultar panel", "Masquer le volet"],
+  "展开侧边栏": ["Show sidebar", "サイドバーを表示", "Mostrar panel", "Afficher le volet"],
+  "点击左侧任意对话开始阅读": ["Select a chat to read", "会話を選択", "Elige un chat", "Choisissez une discussion"],
+  "跳到日期": ["Go to date", "日付へ", "Ir a fecha", "Aller à la date"],
+  "搜本篇": ["Find in chat", "会話内検索", "Buscar aquí", "Rechercher ici"],
+  "搜": ["Find", "検索", "Buscar", "Chercher"],
+  "搜索本篇正文": ["Search this chat", "この会話を検索", "Buscar en este chat", "Rechercher dans la discussion"],
+  "上一处": ["Previous result", "前へ", "Anterior", "Précédent"],
+  "下一处": ["Next result", "次へ", "Siguiente", "Suivant"],
+  "切换字号": ["Change font size", "文字サイズ", "Tamaño de letra", "Taille du texte"],
+  "白天 / 夜间": ["Light / dark", "ライト / ダーク", "Claro / oscuro", "Clair / sombre"],
+  "更多": ["More", "その他", "Más", "Plus"],
+  "导出收藏、标签与段落摘录": ["Export favorites, tags and clips", "お気に入り、タグ、抜粋を書き出す", "Exportar favoritos, etiquetas y citas", "Exporter favoris, étiquettes et extraits"],
+  "导入收藏、标签与段落摘录": ["Import favorites, tags and clips", "お気に入り、タグ、抜粋を取り込む", "Importar favoritos, etiquetas y citas", "Importer favoris, étiquettes et extraits"],
+  "恢复到上次合并前，当前状态会保留为下一次可恢复的快照": ["Restore the previous snapshot and keep the current one", "現状を保存し前回の状態に戻す", "Restaurar la copia anterior y guardar la actual", "Restaurer la copie précédente et conserver la copie actuelle"],
+  "加标签": ["Add tag", "タグを追加", "Etiquetar", "Étiqueter"],
+  "导出本篇记忆": ["Export chat", "会話を保存", "Exportar chat", "Exporter"],
+  "把本篇对话（含所有分支）导出为干净的 Markdown 记忆文件": ["Export all branches as Markdown", "全分岐をMarkdownで保存", "Exportar todas las ramas en Markdown", "Exporter toutes les branches en Markdown"],
+  "分支版本：": ["Branches:", "分岐：", "Ramas:", "Branches :"],
+  "主分支（最长）": ["Main branch", "メイン", "Principal", "Principale"],
+  "收藏文件结构无效": ["Invalid backup format", "バックアップ形式が無効です", "Copia no válida", "Format de sauvegarde invalide"],
+  "另一窗口已更新，请刷新后再试": ["Updated in another tab. Reload first.", "別のタブで更新されました。再読み込みしてください。", "Otra pestaña hizo cambios. Recarga.", "Modifications dans un autre onglet. Actualisez."],
+  "保存未完成，请重新打开页面检查。": ["Save failed. Reopen to check. ", "保存できません。再度開いて確認してください。", "Error al guardar. Vuelve a abrir. ", "Échec de la sauvegarde. Rouvrez la page. "],
+  "个文件夹": ["folders", "フォルダー", "carpetas", "dossiers"],
+  "条对话": ["chats", "会話", "chats", "discussions"],
+  "字": ["characters", "文字", "caracteres", "caractères"],
+  "未存": [" unsaved", "件未保存", " sin guardar", " non enregistrés"],
+  "← 返回文件夹": ["← Folders", "← フォルダー", "← Carpetas", "← Dossiers"],
+  "已收藏": ["Saved", "保存済み", "Guardado", "Enregistré"],
+  "段精彩聊天": ["clips", "件の抜粋", "citas", "extraits"],
+  "收藏此段": ["Save clip", "抜粋を保存", "Guardar cita", "Enregistrer"],
+  "我：": ["Me: ", "私：", "Yo: ", "Moi : "],
+  "AI：": ["AI: ", "AI：", "IA: ", "IA : "],
+  "版本": ["Version ", "版", "Versión ", "Version "],
+  "原位置对不上": ["Position unknown", "位置不明", "Posición desconocida", "Position inconnue"],
+  "给这段加标签或备注": ["Add a tag or note", "タグかメモを追加", "Añadir etiqueta o nota", "Ajouter une étiquette ou une note"],
+  "给这段收藏加个标签（如：名场面、金句、灵感）：": ["Tag this clip:", "抜粋のタグ：", "Etiqueta para la cita:", "Étiquette de cet extrait :"],
+  "把鼠标移到右侧任意一条消息下方，点「收藏此段」即可一键摘录！": ["Choose “Save clip” below a message to keep it here.", "メッセージの「抜粋を保存」を押してください。", "Pulsa «Guardar cita» bajo un mensaje.", "Cliquez sur « Enregistrer » sous un message."],
+  "正在加载全文索引": ["Loading search index", "索引読み込み中", "Cargando índice", "Chargement de l’index"],
+  "正在检索": ["Searching", "検索中", "Buscando", "Recherche"],
+  "全文索引异常": ["Invalid index", "索引エラー", "Índice no válido", "Index invalide"],
+  "全文索引缺少对话": ["Incomplete index", "索引が不完全です", "Índice incompleto", "Index incomplet"],
+  "索引分片": ["Index part", "索引の一部", "Parte del índice", "Partie de l’index"],
+  "加载失败": ["failed to load", "読み込み失敗", "no disponible", "indisponible"],
+  "全文命中": ["Chats found:", "一致した会話：", "Chats encontrados:", "Discussions trouvées :"],
+  "篇": ["", "件", "", ""],
+  "未找到同时包含": ["No chat contains all of", "一致する会話なし", "Ningún chat contiene todo", "Aucune discussion ne contient tous ces termes"],
+  "的对话": ["", "", "", ""],
+  "处": ["matches", "件", "resultados", "résultats"],
+  "。请检查 _data 文件夹。": [". Check the _data folder.", "。_data を確認してください。", ". Revisa _data.", ". Vérifiez _data."],
+  "重试": ["Retry", "再試行", "Reintentar", "Réessayer"],
+  "重命名文件夹": ["Rename folder", "名前を変更", "Renombrar carpeta", "Renommer le dossier"],
+  "输入新的文件夹显示名：": ["New folder name:", "フォルダー名：", "Nombre de carpeta:", "Nom du dossier :"],
+  "标题未匹配，按回车或点「搜正文」可跨全库多词搜正文": ["No title matches. Press Enter to search all messages.", "タイトルなし。Enterで全文検索。", "Pulsa Intro para buscar en los mensajes.", "Appuyez sur Entrée pour rechercher dans les messages."],
+  "加载失败：未找到数据包文件": ["Chat file missing", "会話ファイルがありません", "Falta el archivo del chat", "Fichier de discussion introuvable"],
+  "导出": ["Exported:", "出力", "Exportados:", "Exportés :"],
+  "条 / 已收录": ["/ included:", "件 / 収録", "/ incluidos:", "/ inclus :"],
+  "条": ["messages", "件", "mensajes", "messages"],
+  "空/隐藏节点": ["empty/hidden", "空・非表示", "vacíos/ocultos", "vides/masqués"],
+  "差": ["difference", "差", "diferencia", "écart"],
+  "这条对话暂无正文内容": ["No messages", "本文なし", "Sin mensajes", "Aucun message"],
+  "正在查看其他版本：": ["Viewing: ", "表示中：", "Viendo: ", "Affichage :"],
+  "（此版本从主分支第": [" (branches after message ", "（分岐元：", " (desde el mensaje ", " (après le message "],
+  "条后分叉，以下为该分支独有消息）": [")", "件目）", ")", ")"],
+  "含": ["plus", "ほか", "más", "et"],
+  "个其他版本": ["alternatives", "件の分岐", "alternativas", "variantes"],
+  "主分支（最长 · ": ["Main (", "メイン（", "Principal (", "Principale ("],
+  "切换其他版本（共": ["Alternatives (", "ほかの分岐（", "Alternativas (", "Variantes ("],
+  "个）...": [")…", "件）…", ")…", ")…"],
+  "已选": ["Selected:", "選択中：", "Selección:", "Sélection :"],
+  "请先勾选至少 1 篇对话！": ["Select at least one chat.", "会話を選択してください。", "Selecciona un chat.", "Sélectionnez une discussion."],
+  "已有标签：": ["Existing tags: ", "既存のタグ：", "Etiquetas: ", "Étiquettes :"],
+  "例如：名场面、金句、灵感、干货": ["Examples: quotes, ideas", "例：名言、発想", "Ejemplos: citas, ideas", "Exemples : citations, idées"],
+  "输入标签名（多个用逗号或空格隔开）：": ["Tags (comma or space separated):", "タグ（空白かコンマで区切る）：", "Etiquetas (separa con comas o espacios):", "Étiquettes (séparées par des virgules ou espaces) :"],
+  "暂无导入前快照。": ["No snapshot available.", "復元データがありません。", "No hay copia anterior.", "Aucune copie précédente."],
+  "恢复上次快照？当前收藏会存为可恢复的快照。": ["Restore the previous snapshot? Current bookmarks will be saved for recovery.", "前回の状態に復元しますか？現在の内容も保存されます。", "¿Restaurar la copia anterior? Se guardarán los favoritos actuales.", "Restaurer la copie précédente ? Vos favoris actuels seront sauvegardés."],
+  "无法恢复：": ["Restore failed: ", "復元失敗：", "Error al restaurar: ", "Échec de la restauration :"],
+  "没有新内容，未重复导入。": ["Nothing new to import.", "新しい項目はありません。", "Nada nuevo que importar.", "Aucun nouvel élément."],
+  "合并完成。原有收藏已保留，可用“恢复”撤销此次导入。": ["Merged. Existing bookmarks kept. Use Restore to undo.", "結合完了。既存の項目は保持されました。復元で取り消せます。", "Combinación completada. Usa Restaurar para deshacer.", "Fusion terminée. Utilisez Restaurer pour annuler."],
+  "未完成导入，原收藏未被替换。": ["Import failed. Existing bookmarks unchanged. ", "取り込み失敗。変更はありません。", "Importación fallida. Favoritos sin cambios. ", "Échec de l’importation. Favoris inchangés. "],
+  "无法读取文件，请检查备份。": ["Cannot read backup.", "読み込めません。", "No se puede leer la copia.", "Sauvegarde illisible."],
+  "摘录文字为空，无法核对原位置": ["Empty clip", "抜粋が空です", "Cita vacía", "Extrait vide"],
+  "分支或内容变化，未能在该对话任何分支中核对到原摘录文字": ["Original clip not found", "元の抜粋がありません", "Cita no encontrada", "Extrait introuvable"],
+  "这条旧摘录未能在当前对话的任何分支中核对到原文（已标记为需核对，未乱跳）：": ["Original passage not found. Check this clip:", "原文を確認してください：", "Comprueba esta cita:", "Vérifiez cet extrait :"],
+  "有 ": ["Check ", "要確認：", "Revisar ", "Vérifiez "],
+  "条旧摘录因主分支变化无法自动核对原位置（已标黄，绝不乱跳，请人工确认或重标）。": ["clips highlighted in yellow. Their location changed.", "件の位置が変わりました。黄色の抜粋を確認してください。", "citas marcadas en amarillo.", "extraits signalés en jaune."],
+};
+const language = document.getElementById('language');
+language.value = prefs.language || 'zh-CN';
+if (!language.value) language.value = 'zh-CN';
+const trUI = key => translations[key]?.[language.selectedIndex - 1] ?? key;
+const shellLabels = [];
+for (const el of document.body.querySelectorAll('*:not(script)')) {
+  for (const attr of ['aria-label','title','placeholder']) {
+    const key = el.getAttribute(attr);
+    if (Object.hasOwn(translations,key)) shellLabels.push(()=>el.setAttribute(attr,trUI(key)));
+  }
+  for (const node of el.childNodes) {
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    const key = node.data.trim();
+    if (Object.hasOwn(translations,key)) shellLabels.push(()=>node.data=trUI(key));
+  }
+}
+function localizeShell(){
+  document.documentElement.lang = language.value;
+  shellLabels.forEach(apply=>apply());
+  const count = IDX.total_chars;
+  const chars = language.value==='zh-CN' && count>=10000 ? (count/10000).toFixed(1)+' 万字' : count.toLocaleString(language.value)+' '+trUI('字');
+  document.getElementById('sb-meta').textContent = `${IDX.total_folders} ${trUI('个文件夹')} · ${IDX.total_chats} ${trUI('条对话')} · ${chars}`;
+}
+localizeShell();
+language.onchange = () => {
+  prefs.language = language.value;
+  savePrefs();
+  localizeShell();
+  updateBackupBadge();
+  updatePackStat();
+  syncDrawer();
+  renderSources();
+  renderTagBar();
+  refreshCurrentSidebarView();
+  if (currentPayload && currentPayload.id === activeChatId) {
+    renderChat(currentPayload, true);
+    attachClipButtons();
+    const jump = document.querySelector('#day-jump option');
+    if (jump) jump.textContent = trUI('跳到日期');
+    const banner = document.querySelector('#chat-main .fork-banner');
+    if (banner && activeBranchIdx >= 0)
+      banner.innerHTML = branchSummary(currentPayload.alt_branches[activeBranchIdx]);
+  }
+};
+
+let dirtyCount = Number(localStorage.getItem(KEYS.dirty) || '0');
+
+const chatCache = new Map();
+const chatMetaMap = new Map();
+const presentSources = new Set();
+for (const f of IDX.folders) {
+  for (const c of f.chats) {
+    presentSources.add(c.source || 'chatgpt');
+    chatMetaMap.set(c.id, { ...c, source: c.source || 'chatgpt', folderId: f.id, folderObj: f });
+  }
+}
+
+let activeChatId = '';
+let activeSource = 'all';
+let activeTagFilter = ''; // '' | '__FAV__' | '__CLIPS__' | tagName
+let sidebarView = 'folders'; // 'folders' | 'fulltext' | 'clips'
+
+let packMode = false;
+const packSelected = new Set();
+let pendingSearchQuery = '';
+let pendingJumpClip = null;
+let pendingRestoreScroll = 0;
+let origHTML = '';
+let marks = [];
+let curMark = -1;
+let lastQuery = '';
+
+
+function markDirty() {
+  dirtyCount++;
+  localStorage.setItem(KEYS.dirty, String(dirtyCount));
+  updateBackupBadge();
+}
+function updateBackupBadge() {
+  const btn = document.getElementById('btn-export-tags');
+  if (dirtyCount >= 5) {
+    btn.classList.add('dirty');
+    btn.textContent = `${trUI('备份')}(${dirtyCount}${trUI('未存')})`;
+  } else {
+    btn.classList.remove('dirty');
+    btn.textContent = trUI('备份');
+  }
+}
+updateBackupBadge();
+
+const saveFavs = () => { saveJ(KEYS.favs, [...favSet]); markDirty(); };
+const saveTags = () => { saveJ(KEYS.tags, chatTags); markDirty(); };
+const saveClips = () => { saveJ(KEYS.clips, savedClips); markDirty(); };
+const saveOpenFolders = () => saveJ(KEYS.openFolds, [...openFolders]);
+const savePrefs = () => saveJ(KEYS.prefs, prefs);
+const findClip = (cid, branchIdx, nodeId, msgIdx) => savedClips.find(x => {
+  if (x.chatId !== cid) return false;
+  if (x.nodeId && nodeId) return x.nodeId === nodeId;
+  return !x.nodeId && (typeof x.branchIdx === 'number' ? x.branchIdx === branchIdx : branchIdx === -1) && x.msgIdx === msgIdx;
+});
+
+// Pure helper: extract [{nodeId, text}] from rendered branch HTML (works in browser & Node tests)
+function extractNodesFromBranchHtml(htmlStr) {
+  const out = [];
+  const re = /<div class="msg-row[^"]*"(?:\s+data-node-id="([^"]*)")?[^>]*>([\s\S]*?)(?=<div class="msg-row|<div class="date-divider|$)/g;
+  let m;
+  while ((m = re.exec(htmlStr || '')) !== null) {
+    const nid = m[1] || '';
+    const txt = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    out.push({ nodeId: nid, text: txt });
+  }
+  return out;
+}
+
+// Pure helper: resolve a clip (new nodeId+branchIdx OR legacy excerpt-only) against a chat payload.
+// Never blindly jumps to a wrong message if excerpt doesn't match!
+function resolveClipTarget(clip, payload) {
+  const alts = payload.alt_branches || [];
+  const branches = [{ idx: -1, nodes: extractNodesFromBranchHtml(payload.html || '') }];
+  alts.forEach((ab, i) => branches.push({ idx: i, nodes: extractNodesFromBranchHtml(ab.html || '') }));
+
+  // 1) Exact match by branchIdx + nodeId
+  if (clip.nodeId) {
+    const prefIdx = typeof clip.branchIdx === 'number' ? clip.branchIdx : -1;
+    const prefBr = branches.find(b => b.idx === prefIdx);
+    if (prefBr && prefBr.nodes.some(n => n.nodeId === clip.nodeId)) {
+      return { status: 'ok', branchIdx: prefIdx, nodeId: clip.nodeId, migrated: false };
+    }
+    // Check if nodeId moved to another branch (e.g. main branch swapped!)
+    for (const b of branches) {
+      if (b.nodes.some(n => n.nodeId === clip.nodeId)) {
+        return { status: 'ok', branchIdx: b.idx, nodeId: clip.nodeId, migrated: true };
+      }
+    }
+  }
+
+  // 2) Legacy clip without nodeId (or nodeId not found): verify strictly by excerpt text!
+  const needle = (clip.excerpt || '').replace(/…$/, '').replace(/\s+/g, ' ').trim().slice(0, 32).toLowerCase();
+  if (!needle) return { status: 'unmatched', reason: trUI('摘录文字为空，无法核对原位置') };
+
+  // Check original msgIdx in main branch first, ONLY if text actually matches!
+  if (typeof clip.msgIdx === 'number' && clip.msgIdx >= 0 && clip.msgIdx < branches[0].nodes.length) {
+    const cand = branches[0].nodes[clip.msgIdx];
+    if (cand.text.toLowerCase().includes(needle)) {
+      return { status: 'ok', branchIdx: -1, nodeId: cand.nodeId, migrated: true };
+    }
+  }
+
+  // Scan ALL branches (main + all alt_branches) for matching excerpt text
+  for (const b of branches) {
+    for (const n of b.nodes) {
+      if (n.text.toLowerCase().includes(needle)) {
+        return { status: 'ok', branchIdx: b.idx, nodeId: n.nodeId, migrated: true };
+      }
+    }
+  }
+
+  return { status: 'unmatched', reason: trUI('分支或内容变化，未能在该对话任何分支中核对到原摘录文字') };
+}
+const getFolderName = f => customNames[f.id] || f.name;
+const displayFolder = f => customNames[f.id] || f.name.replace(/^(?:🟢|🟣|💻|💬|📦|🌸)\s*/u,'');
+const splitTokens = q => (q || '').trim().split(/\s+/).filter(Boolean);
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Restore theme & font immediately
+const sizes = [14.5, 16, 18, 20];
+const root = document.documentElement;
+let sIdx = typeof prefs.fontIdx === 'number' ? prefs.fontIdx % sizes.length : 1;
+root.style.setProperty('--font-size', sizes[sIdx] + 'px');
+const palette = document.getElementById('btn-theme');
+palette.value = prefs.theme;
+if(!palette.value) palette.value='light';
+root.setAttribute('data-theme',palette.value);
+
+
+// Source filter pills
+const sourceNames = {claude:'Claude', cc:'Claude Code', chatgpt:'ChatGPT', codex:'Codex', gemini:'Gemini', grok:'Grok'};
+const modelCounts = new Map();
+for (const c of chatMetaMap.values()) modelCounts.set(c.source, (modelCounts.get(c.source)||0)+1);
+const pinnedSources = new Set(Array.isArray(prefs.pinnedSources) ? prefs.pinnedSources : ['claude','gemini']);
+function renderSources() {
+  const box = document.getElementById('sb-sources');
+  const options = document.getElementById('model-options');
+  options.replaceChildren();
+  const tabs = () => {
+    box.replaceChildren();
+    const keys = [...pinnedSources].filter(key => presentSources.has(key));
+    if (!keys.length) return;
+    for (const key of ['all', ...keys]) {
+      const btn = document.createElement('button');
+      btn.textContent = key === 'all' ? trUI('全部') : sourceNames[key] || key;
+      btn.dataset.source = key;
+      btn.setAttribute('aria-pressed', String(activeSource === key));
+      btn.onclick = () => {
+        activeSource = key;
+        for (const item of box.children) item.setAttribute('aria-pressed', String(item === btn));
+        refreshCurrentSidebarView();
+      };
+      box.append(btn);
+    }
+  };
+  tabs();
+  const heading = document.createElement('div');
+  heading.textContent = trUI('显示的模型');
+  options.append(heading);
+  for (const key of new Set([...Object.keys(sourceNames), ...modelCounts.keys()])) {
+    const count = modelCounts.get(key);
+    if (!count) continue;
+    const label = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.value = key;
+    check.checked = pinnedSources.has(key);
+    check.onchange = () => {
+      if (check.checked) pinnedSources.add(key);
+      else pinnedSources.delete(key);
+      if (!pinnedSources.has(activeSource)) activeSource = 'all';
+      prefs.pinnedSources = [...pinnedSources];
+      savePrefs();
+      tabs();
+      refreshCurrentSidebarView();
+    };
+    const number = document.createElement('small');
+    number.textContent = count;
+    label.append(check,sourceNames[key] || key,number);
+    options.append(label);
+  }
+}
+
+function getAllTagCounts() {
+  const m = new Map();
+  for (const arr of Object.values(chatTags)) for (const t of (arr || [])) m.set(t, (m.get(t) || 0) + 1);
+  for (const cl of savedClips) if (cl.tag) m.set(cl.tag, (m.get(cl.tag) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function renderTagBar() {
+  const bar = document.getElementById('sb-tagbar');
+  bar.innerHTML = '';
+  const mkChip = (label, cls, active, fn) => {
+    const el = document.createElement('span');
+    el.className = 'tag-chip ' + cls + (active ? ' active' : '');
+    el.textContent = label;
+    el.onclick = fn;
+    bar.appendChild(el);
+  };
+  mkChip(trUI('全部'), '', sidebarView === 'folders' && activeTagFilter === '', () => {
+    activeTagFilter = ''; sidebarView = 'folders';
+    renderTagBar(); renderSidebar();
+  });
+  mkChip(`${trUI('喜欢')} (${favSet.size})`, 'fav-chip', sidebarView === 'folders' && activeTagFilter === '__FAV__', () => {
+    activeTagFilter = (sidebarView === 'folders' && activeTagFilter === '__FAV__') ? '' : '__FAV__';
+    sidebarView = 'folders';
+    renderTagBar(); renderSidebar();
+  });
+  mkChip(`${trUI('段落')} (${savedClips.length})`, 'clip-chip', sidebarView === 'clips', () => {
+    if (sidebarView === 'clips') { sidebarView = 'folders'; activeTagFilter = ''; renderTagBar(); renderSidebar(); }
+    else { sidebarView = 'clips'; renderTagBar(); renderClipsList(); }
+  });
+  document.getElementById('btn-pack').textContent = packMode ? trUI('退出记忆包') : trUI('导记忆包');
+  for (const [t, cnt] of getAllTagCounts()) {
+    mkChip(`${t} (${cnt})`, '', sidebarView === 'folders' && activeTagFilter === t, () => {
+      activeTagFilter = (sidebarView === 'folders' && activeTagFilter === t) ? '' : t;
+      sidebarView = 'folders';
+      renderTagBar(); renderSidebar();
+    });
+  }
+}
+
+function refreshCurrentSidebarView() {
+  if (sidebarView === 'clips') renderClipsList();
+  else renderSidebar();
+}
+
+function renderChatTagsBar() {
+  const bar = document.getElementById('chat-tags-bar');
+  if (!activeChatId) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  const fb = document.getElementById('btn-fav');
+  const isFav = favSet.has(activeChatId);
+  fb.className = 'fav-btn' + (isFav ? ' on' : '');
+  fb.textContent = isFav ? trUI('已喜欢') : trUI('喜欢');
+
+  const list = document.getElementById('chat-tags-list');
+  list.innerHTML = '';
+  for (const t of (chatTags[activeChatId] || [])) {
+    const pill = document.createElement('span');
+    pill.className = 'pill-tag';
+    const sp = document.createElement('span');
+    sp.textContent = '' + t;
+    const del = document.createElement('button');
+    del.textContent = '×';
+    del.onclick = () => {
+      chatTags[activeChatId] = (chatTags[activeChatId] || []).filter(x => x !== t);
+      if (!chatTags[activeChatId].length) delete chatTags[activeChatId];
+      saveTags(); renderChatTagsBar(); renderTagBar();
+      if (sidebarView === 'folders') renderSidebar();
+    };
+    pill.append(sp, del);
+    list.appendChild(pill);
+  }
+}
+
+function renderClipsList() {
+  const listEl = document.getElementById('sb-list');
+  listEl.innerHTML = '';
+  const filtered = savedClips.filter(cl => {
+    if (activeSource === 'all') return true;
+    const m = chatMetaMap.get(cl.chatId);
+    return !m || m.source === activeSource;
+  });
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;font-size:12px;color:var(--muted);';
+  const info = document.createElement('span');
+  info.textContent = `${trUI('已收藏')} ${filtered.length} ${trUI('段精彩聊天')}`;
+  const backBtn = document.createElement('button');
+  backBtn.textContent = trUI('← 返回文件夹');
+  backBtn.style.cssText = 'background:var(--user-bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;';
+  backBtn.onclick = () => { sidebarView = 'folders'; activeTagFilter = ''; renderTagBar(); renderSidebar(''); };
+  bar.append(info, backBtn);
+  listEl.appendChild(bar);
+
+  const unmatchedClips = filtered.filter(c => c.unmatched);
+  if (unmatchedClips.length) {
+    const warn = document.createElement('div');
+    warn.style.cssText = 'padding:8px 10px;margin-bottom:8px;border-radius:8px;background:rgba(214,158,46,.15);border:1px solid #d69e2e;color:#d69e2e;font-size:12px;line-height:1.5;';
+    warn.textContent = `△ ${trUI('有 ')}${unmatchedClips.length} ${trUI('条旧摘录因主分支变化无法自动核对原位置（已标黄，绝不乱跳，请人工确认或重标）。')}`;
+    listEl.appendChild(warn);
+  }
+
+  if (!filtered.length) {
+    const emp = document.createElement('div');
+    emp.style.cssText = 'padding:22px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6;';
+    emp.textContent = trUI('把鼠标移到右侧任意一条消息下方，点「收藏此段」即可一键摘录！');
+    listEl.appendChild(emp);
+    return;
+  }
+
+  for (const cl of [...filtered].reverse()) {
+    const card = document.createElement('div');
+    card.className = 'ft-card';
+    const top = document.createElement('div');
+    top.className = 'ft-card-top';
+    const tt = document.createElement('span');
+    tt.textContent = (cl.role === 'user' ? trUI('我：') : trUI('AI：')) + cl.chatTitle;
+    tt.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    const del = document.createElement('button');
+    del.textContent = '×';
+    del.style.cssText = 'background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;';
+    del.onclick = e => {
+      e.stopPropagation();
+      savedClips = savedClips.filter(x => x !== cl);
+      saveClips(); renderTagBar(); renderClipsList();
+      if (activeChatId === cl.chatId) attachClipButtons();
+    };
+    top.append(tt, del);
+
+    const mt = document.createElement('div');
+    mt.className = 'ft-card-meta';
+    const brTag = typeof cl.branchIdx === 'number' && cl.branchIdx >= 0 ? ` · ${trUI('版本')}${cl.branchIdx + 2}` : '';
+    const warnTag = cl.unmatched ? ` · △ ${trUI('原位置对不上')}` : '';
+    mt.textContent = `${cl.folderName || ''} · ${cl.time || ''}${brTag}` + (cl.tag ? ` · ${cl.tag}` : '') + warnTag;
+    if (cl.unmatched) card.style.borderColor = '#d69e2e';
+    const sn = document.createElement('div');
+    sn.className = 'ft-card-snip';
+    sn.textContent = cl.excerpt;
+    card.append(top, mt, sn);
+    card.onclick = () => {
+      const meta = chatMetaMap.get(cl.chatId);
+      if (!meta) return;
+      pendingJumpClip = cl;
+      closeMobileDrawer();
+      openChat(meta);
+    };
+    listEl.appendChild(card);
+  }
+}
+
+function attachClipButtons() {
+  const mainEl = document.getElementById('chat-main');
+  const meta = chatMetaMap.get(activeChatId);
+  const chatTitle = meta ? meta.title : '';
+  const folderName = meta ? getFolderName(meta.folderObj) : '';
+
+  mainEl.querySelectorAll('.msg-row').forEach((row, idx) => {
+    row.dataset.msgIdx = idx;
+    const nodeId = row.dataset.nodeId || ('m_' + idx);
+    const oldFoot = row.querySelector('.msg-foot');
+    if (oldFoot) { const tEl = oldFoot.querySelector('.msg-time'); if (tEl) oldFoot.replaceWith(tEl); }
+    const timeEl = row.querySelector('.msg-time');
+    if (!timeEl) return;
+
+    const foot = document.createElement('div');
+    foot.className = 'msg-foot';
+    timeEl.parentNode.insertBefore(foot, timeEl);
+    foot.appendChild(timeEl);
+
+    const existing = findClip(activeChatId, activeBranchIdx, nodeId, idx);
+    const btn = document.createElement('button');
+    btn.className = 'msg-act' + (existing ? ' on' : '');
+    btn.textContent = existing ? (existing.tag ? `${existing.tag}` : trUI('已收藏')) : trUI('收藏此段');
+    btn.onclick = () => {
+      const cur = findClip(activeChatId, activeBranchIdx, nodeId, idx);
+      if (cur) {
+        savedClips = savedClips.filter(x => x !== cur);
+      } else {
+        const contentEl = row.querySelector('.bubble-content, .asst-content');
+        const txt = (contentEl ? contentEl.innerText : row.innerText).replace(/\s+/g, ' ').trim();
+        savedClips.push({
+          chatId: activeChatId, branchIdx: activeBranchIdx, nodeId, msgIdx: idx,
+          role: row.classList.contains('user-row') ? 'user' : 'assistant',
+          time: timeEl.textContent.trim(), chatTitle, folderName,
+          excerpt: txt.slice(0, 110) + (txt.length > 110 ? '…' : ''),
+          tag: '', savedAt: new Date().toISOString(),
+        });
+      }
+      saveClips(); renderTagBar(); attachClipButtons();
+      if (sidebarView === 'clips') renderClipsList();
+    };
+    foot.appendChild(btn);
+
+    if (existing) {
+      const tagBtn = document.createElement('button');
+      tagBtn.className = 'msg-act on';
+      tagBtn.classList.add('edit-note');
+      tagBtn.title = trUI('给这段加标签或备注');
+      tagBtn.setAttribute('aria-label',tagBtn.title);
+      tagBtn.onclick = () => {
+        const t = prompt(trUI('给这段收藏加个标签（如：名场面、金句、灵感）：'), existing.tag || '');
+        if (t === null) return;
+        existing.tag = t.trim();
+        saveClips(); renderTagBar(); attachClipButtons();
+        if (sidebarView === 'clips') renderClipsList();
+      };
+      foot.appendChild(tagBtn);
+    }
+  });
+}
+
+// Multi-word AND Full-text search
+const FT_TOTAL = IDX.ft_chunks || 1;
+let searchVersion=0;
+const pendingShards=new WeakMap();
+window.__ACV_FT_CHUNK__=(id,rows)=>{
+  const request=pendingShards.get(document.currentScript);
+  if(request && id===request.id && Array.isArray(rows))request.rows=rows;
+};
+async function readShard(id){return demoRows[id];}
+async function runGlobalFulltextSearch(rawQ) {
+  const tokens = splitTokens(rawQ);
+  const listEl = hits;
+  if (!tokens.length) return showRecent();
+  const query = tokens.join(' ');
+  listEl.innerHTML = `<div id="ft-loading-msg" style="padding:18px 10px;text-align:center;color:var(--muted);font-size:13px;">${trUI('正在加载全文索引')} (0/${FT_TOTAL})...</div>`;
+
+  const version=++searchVersion;
+  const loading=document.getElementById('ft-loading-msg');
+  const active=()=>version===searchVersion && loading.isConnected;
+  try {
+    const tLow = tokens.map(t => t.toLowerCase());
+    const results = [];
+    const seen=new Set();
+    for(let id=0;id<FT_TOTAL;id++){
+      const rows=await readShard(id);
+      if(!active())return;
+      loading.textContent=`${trUI('正在检索')} `+(id+1)+' / '+FT_TOTAL;
+      for (const item of rows) {
+      if(typeof item.t!=='string'||!chatMetaMap.has(item.id)||seen.has(item.id))throw Error(trUI('全文索引异常'));
+      seen.add(item.id);
+      const lower=item.t.toLowerCase();
+      const meta = chatMetaMap.get(item.id);
+      if (!meta) continue;
+      if (activeSource !== 'all' && meta.source !== activeSource) continue;
+      // AND match: every token must appear in title or body
+      const haystack = meta.title.toLowerCase()+' '+lower;
+      let allOk = true;
+      let totalHits = 0;
+      let firstBodyPos = -1;
+      for (const tk of tLow) {
+        if (haystack.indexOf(tk) === -1) { allOk = false; break; }
+        let p = lower.indexOf(tk);
+        if (p !== -1 && (firstBodyPos === -1 || p < firstBodyPos)) firstBodyPos = p;
+        while (p !== -1) { totalHits++; p = lower.indexOf(tk, p + tk.length); }
+      }
+      if (!allOk) continue;
+      const pos = firstBodyPos >= 0 ? firstBodyPos : 0;
+      const start = Math.max(0, pos - 64);
+      const end = Math.min(item.t.length, pos + 65);
+      const preceding = item.t.slice(start,pos).split(/(?:^|\s)\d{2}:\d{2}\s+(?:✦\s*)?|\d{4}-\d{2}-\d{2}\s+/).pop();
+      const prefix = preceding.slice(-32);
+      const suffix = item.t.slice(pos,end).split(/\s+\d{2}:\d{2}(?=\s|$)/)[0];
+      const rawSnip = (preceding.length>32 ? '…' : '') + prefix + suffix + (pos+suffix.length===end && end<item.t.length ? '…':'');
+      results.push({ meta, count: Math.max(1, totalHits), rawSnip });
+    }
+    }
+    if(seen.size!==chatMetaMap.size)throw Error(trUI('全文索引缺少对话'));
+    results.sort((a, b) => b.count - a.count);
+
+    listEl.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px;font-size:12px;color:var(--muted);';
+    const info = document.createElement('span');
+    info.textContent = `${trUI('全文命中')} ${results.length} ${trUI('篇')}（${tokens.join(' + ')}）`;
+    bar.append(info);
+    listEl.appendChild(bar);
+
+    if (!results.length) {
+      const emp = document.createElement('div');
+      emp.style.cssText = 'padding:20px 10px;text-align:center;color:var(--muted);font-size:13px;';
+      emp.textContent = `${trUI('未找到同时包含')}「${tokens.join('、')}」${trUI('的对话')}`;
+      listEl.appendChild(emp);
+      return;
+    }
+
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const hlRe = new RegExp('(' + tokens.map(escRe).join('|') + ')', 'gi');
+    for (const r of results) {
+      const card = document.createElement('div');
+      card.className = 'ft-card';
+      const top = document.createElement('div');
+      top.className = 'ft-card-top';
+      if (packMode) {
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = packSelected.has(r.meta.id);
+        cb.onclick = e => { e.stopPropagation(); cb.checked ? packSelected.add(r.meta.id) : packSelected.delete(r.meta.id); updatePackStat(); };
+        top.appendChild(cb);
+      }
+      const tt = document.createElement('span');
+      tt.textContent = (favSet.has(r.meta.id) ? '♡ ' : '') + r.meta.title;
+      tt.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      const bd = document.createElement('span');
+      bd.className = 'ft-badge';
+      bd.textContent = `${r.count} ${trUI('处')}`;
+      top.append(tt, bd);
+
+      const mt = document.createElement('div');
+      mt.className = 'ft-card-meta';
+      mt.textContent = `${displayFolder(r.meta.folderObj)} · ${sourceNames[r.meta.source]} · ${r.meta.u_date}`;
+      const sn = document.createElement('div');
+      sn.className = 'ft-card-snip';
+      sn.innerHTML = esc(r.rawSnip).replace(hlRe, '<mark class="hl">$1</mark>');
+      card.append(top, mt, sn);
+      card.tabIndex = 0;
+      card.onkeydown = e => { if (e.target === card && e.key === 'Enter') { e.preventDefault(); card.click(); } };
+      card.onclick = () => { pendingSearchQuery = query; finder.close(); closeMobileDrawer(); openChat(r.meta); };
+      listEl.appendChild(card);
+    }
+  }catch(e){
+    if(!active())return;
+    loading.textContent=e.message+trUI('。请检查 _data 文件夹。');
+    const retry=document.createElement('button');
+    retry.textContent=trUI('重试');retry.onclick=()=>runGlobalFulltextSearch(rawQ);
+    loading.appendChild(retry);
+  }
+}
+
+function renderSidebar(filter = '') {
+  const tokens = splitTokens(filter).map(t => t.toLowerCase());
+  const listEl = document.getElementById('sb-list');
+  listEl.innerHTML = '';
+
+  const passesFilter = c => {
+    if (activeSource !== 'all' && c.source !== activeSource) return false;
+    if (!activeTagFilter || activeTagFilter === '__CLIPS__') return true;
+    if (activeTagFilter === '__FAV__') return favSet.has(c.id);
+    return (chatTags[c.id] || []).includes(activeTagFilter) || savedClips.some(cl => cl.chatId === c.id && cl.tag === activeTagFilter);
+  };
+
+  for (let fi = 0; fi < IDX.folders.length; fi++) {
+    const f = IDX.folders[fi];
+    const fname = getFolderName(f);
+    const fnameLow = fname.toLowerCase();
+    const matchedChats = f.chats.filter(c => {
+      if (!passesFilter(c)) return false;
+      if (!tokens.length) return true;
+      const combined = fnameLow + ' ' + c.title.toLowerCase();
+      return tokens.every(tk => combined.includes(tk));
+    });
+    if (!matchedChats.length) continue;
+
+    const isOpen = activeSource !== 'all' || tokens.length > 0 || activeTagFilter !== '' || openFolders.has(f.id);
+    const grp = document.createElement('div');
+    grp.className = 'folder-group' + (isOpen ? ' open' : '');
+
+    const hdr = document.createElement('div');
+    hdr.className = 'folder-hdr';
+    const arrow = document.createElement('span');
+    arrow.className = 'folder-arrow'; arrow.textContent = '▶';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'folder-name'; nameEl.textContent = displayFolder(f);
+    const renameBtn = document.createElement('button');
+    renameBtn.className = 'folder-rename'; renameBtn.setAttribute('aria-label',trUI('重命名文件夹'));
+    renameBtn.onclick = e => {
+      e.stopPropagation();
+      const next = prompt(trUI('输入新的文件夹显示名：'), fname);
+      if (next && next.trim()) { customNames[f.id] = next.trim(); saveJ(KEYS.rename, customNames); renderSidebar(); }
+    };
+    const cnt = document.createElement('span');
+    cnt.className = 'folder-cnt'; cnt.textContent = matchedChats.length;
+    hdr.append(arrow, nameEl, renameBtn, cnt);
+    hdr.onclick = () => {
+      const nowOpen = grp.classList.toggle('open');
+      if (nowOpen) openFolders.add(f.id); else openFolders.delete(f.id);
+      saveOpenFolders();
+    };
+
+    const itemsBox = document.createElement('div');
+    itemsBox.className = 'folder-items';
+    for (const c of matchedChats) {
+      const it = document.createElement('div');
+      it.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
+      it.dataset.id = c.id;
+      if (packMode) {
+        const cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = packSelected.has(c.id);
+        cb.onclick = e => { e.stopPropagation(); cb.checked ? packSelected.add(c.id) : packSelected.delete(c.id); updatePackStat(); };
+        it.appendChild(cb);
+      }
+      const t = document.createElement('span');
+      t.className = 'chat-item-title';
+      t.textContent = (favSet.has(c.id) ? '♡ ' : '') + c.title;
+      const d = document.createElement('span');
+      d.className = 'chat-item-date';
+      d.textContent = c.u_date ? c.u_date.slice(5) : '';
+      it.append(t, d);
+      it.onclick = () => { closeMobileDrawer(); openChat(c); };
+      itemsBox.appendChild(it);
+    }
+    grp.append(hdr, itemsBox);
+    listEl.appendChild(grp);
+  }
+
+  if (tokens.length && !listEl.children.length) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'padding:16px 10px;color:var(--muted);font-size:12.5px;text-align:center;';
+    empty.textContent = trUI('标题未匹配，按回车或点「搜正文」可跨全库多词搜正文');
+    listEl.appendChild(empty);
+  }
+}
+
+// Load individual chat script (supports async await for Memory Pack export)
+const chatWaiters = new Map();
+window.__ACV_LOAD_CHAT__ = function(payload) {
+  chatCache.set(payload.id, payload);
+  if (chatWaiters.has(payload.id)) {
+    chatWaiters.get(payload.id).forEach(fn => fn(payload));
+    chatWaiters.delete(payload.id);
+  }
+  // openChat renders once after resolution, preserving the chosen branch.
+};
+
+async function loadChatPayload(meta){return demoChats.get(meta.id);}
+function jumpToClipNode(nodeId) {
+  const mainEl = document.getElementById('chat-main');
+  const row = mainEl.querySelector(`.msg-row[data-node-id="${CSS.escape(nodeId)}"]`);
+  if (!row) return;
+  setTimeout(() => {
+    row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    row.classList.remove('clip-flash');
+    void row.offsetWidth;
+    row.classList.add('clip-flash');
+  }, 50);
+}
+
+function handlePendingClipJump(p) {
+  if (!pendingJumpClip) return false;
+  const cl = pendingJumpClip;
+  pendingJumpClip = null;
+  const res = resolveClipTarget(cl, p);
+  if (res.status === 'ok') {
+    if (res.migrated) {
+      cl.branchIdx = res.branchIdx;
+      cl.nodeId = res.nodeId;
+      delete cl.unmatched;
+      saveJ(KEYS.clips, savedClips);
+      if (sidebarView === 'clips') renderClipsList();
+    }
+    if (activeBranchIdx !== res.branchIdx) renderBranchContent(p, res.branchIdx);
+    jumpToClipNode(res.nodeId);
+    return true;
+  }
+  cl.unmatched = true;
+  saveJ(KEYS.clips, savedClips);
+  if (sidebarView === 'clips') renderClipsList();
+  alert(`△ ${trUI('这条旧摘录未能在当前对话的任何分支中核对到原文（已标记为需核对，未乱跳）：')}\n\n「${cl.excerpt}」`);
+  return false;
+}
+
+function openChat(meta) {
+  const alreadyOpen = activeChatId === meta.id && currentPayload?.id === meta.id;
+  activeChatId = meta.id;
+  document.body.classList.add('reading');
+  prefs.lastChatId = meta.id;
+  prefs.lastScroll = pendingRestoreScroll || 0;
+  savePrefs();
+  document.querySelectorAll('.chat-item').forEach(el => el.classList.toggle('active', el.dataset.id === meta.id));
+
+  if (alreadyOpen) {
+    const p = chatCache.get(meta.id);
+    if (pendingJumpClip) handlePendingClipJump(p);
+    if (pendingSearchQuery) {
+      const pq = pendingSearchQuery; pendingSearchQuery = '';
+      document.getElementById('search-box').value = pq; lastQuery = pq;
+      doSearch(pq);
+    }
+    return;
+  }
+
+  document.getElementById('chat-title').textContent = meta.title;
+  document.getElementById('chat-sub').textContent = trUI('加载中...');
+  loadChatPayload(meta)
+    .then(p => { if (p.id === activeChatId) renderChat(p); })
+    .catch(() => { document.getElementById('chat-sub').textContent = trUI('加载失败：未找到数据包文件'); });
+}
+
+function formatAccounting(p) {
+  const exp = typeof p.export_msgs === 'number' ? p.export_msgs : p.msgs;
+  const inc = typeof p.included_msgs === 'number' ? p.included_msgs : p.msgs;
+  const diff = exp - inc;
+  let acc = `${trUI('导出')} ${exp} ${trUI('条 / 已收录')} ${inc} ${trUI('条')}`;
+  if (diff > 0) {
+    const rs = p.diff_reasons && Object.keys(p.diff_reasons).length
+      ? Object.entries(p.diff_reasons).map(([k, v]) => `${k} ${v}`).join('、')
+      : trUI('空/隐藏节点');
+    acc += `（${trUI('差')} ${diff} ${trUI('条')}：${rs}）`;
+  }
+  return acc;
+}
+
+let activeBranchIdx = -1; // -1 = main branch, 0..N-1 = alt_branches[i]
+let currentPayload = null;
+
+function branchLabel(ab) {
+  return ab.label.replace(/^版本 (\d+)（.*$/, (_, n) => language.value==='zh-CN' ? ab.label : trUI('版本') + n);
+}
+function branchSummary(ab) {
+  return `${trUI('正在查看其他版本：')}<b>${branchLabel(ab)}</b>${trUI('（此版本从主分支第')} ${ab.fork_after} ${trUI('条后分叉，以下为该分支独有消息）')}`;
+}
+function renderBranchContent(p, branchIdx) {
+  activeBranchIdx = branchIdx;
+  const mainEl = document.getElementById('chat-main');
+  let htmlStr = '';
+  let dates = p.dates || [];
+  if (branchIdx === -1) {
+    htmlStr = p.html || `<div class="empty-state"><p>${trUI('这条对话暂无正文内容')}</p></div>`;
+  } else {
+    const ab = (p.alt_branches || [])[branchIdx];
+    dates = ab ? (ab.dates || []) : [];
+    const banner = ab ? `<div class="fork-banner">${branchSummary(ab)}</div>` : '';
+    htmlStr = banner + (ab ? ab.html : '');
+  }
+
+  mainEl.innerHTML = htmlStr;
+  mainEl.querySelectorAll('.chat-img').forEach(img => {
+    img.onclick = () => {
+      document.getElementById('lightbox-img').src = img.src;
+      document.getElementById('lightbox').classList.add('show');
+    };
+  });
+  origHTML = mainEl.innerHTML;
+  attachClipButtons();
+
+  // Update branch bar active state
+  const btnMain = document.getElementById('btn-branch-main');
+  const sel = document.getElementById('branch-sel');
+  if (btnMain) btnMain.classList.toggle('active', branchIdx === -1);
+  if (sel) sel.value = branchIdx === -1 ? '' : String(branchIdx);
+
+  const dj = document.getElementById('day-jump');
+  dj.innerHTML = `<option value="">${trUI('跳到日期')}</option>`;
+  if (dates.length) {
+    for (const d of dates) { const o = document.createElement('option'); o.value = 'day-' + d; o.textContent = d; dj.appendChild(o); }
+    dj.style.display = 'inline-block';
+  } else dj.style.display = 'none';
+}
+
+function renderChat(p, labelsOnly = false) {
+  currentPayload = p;
+  document.getElementById('chat-title').textContent = p.title;
+  const alts = p.alt_branches || [];
+  const brInfo = alts.length ? ` · ${trUI('含')} ${alts.length} ${trUI('个其他版本')}` : '';
+  document.getElementById('chat-sub').textContent = `${sourceNames[p.source] || p.source || 'ChatGPT'} · ${p.c_date} ~ ${p.u_date} · ${formatAccounting(p)}${brInfo} · ${p.chars.toLocaleString()} ${trUI('字')}`;
+  renderChatTagsBar();
+
+  // Branch switcher bar
+  const bBar = document.getElementById('branch-bar');
+  if (alts.length) {
+    bBar.style.display = 'flex';
+    const btnMain = document.getElementById('btn-branch-main');
+    btnMain.textContent = `${trUI('主分支（最长 · ')}${p.msgs} ${trUI('条')}）`;
+    btnMain.onclick = () => { renderBranchContent(p, -1); document.getElementById('chat-scroll').scrollTop = 0; };
+    const sel = document.getElementById('branch-sel');
+    sel.innerHTML = `<option value="">${trUI('切换其他版本（共')} ${alts.length} ${trUI('个）...')}</option>`;
+    alts.forEach((ab, i) => {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = branchLabel(ab);
+      sel.appendChild(o);
+    });
+    sel.onchange = e => {
+      if (e.target.value === '') renderBranchContent(p, -1);
+      else renderBranchContent(p, Number(e.target.value));
+      document.getElementById('chat-scroll').scrollTop = 0;
+    };
+  } else {
+    bBar.style.display = 'none';
+  }
+
+  if (labelsOnly) {
+    if (alts.length) document.getElementById('branch-sel').value = activeBranchIdx < 0 ? '' : String(activeBranchIdx);
+    return;
+  }
+  // If a pending search query only matches inside an alt branch, auto-switch to it!
+  let targetBranch = -1;
+  if (pendingSearchQuery && alts.length) {
+    const tks = splitTokens(pendingSearchQuery).map(t => t.toLowerCase());
+    const mainLow = (p.html || '').toLowerCase();
+    if (!tks.every(tk => mainLow.includes(tk))) {
+      const foundIdx = alts.findIndex(ab => {
+        const low = (ab.html || '').toLowerCase();
+        return tks.every(tk => low.includes(tk));
+      });
+      if (foundIdx >= 0) targetBranch = foundIdx;
+    }
+  }
+
+  // Reconcile any legacy clips belonging to this chat when opened
+  let anyMigrated = false;
+  for (const cl of savedClips) {
+    if (cl.chatId === p.id && !cl.nodeId && !cl.unmatched) {
+      const res = resolveClipTarget(cl, p);
+      if (res.status === 'ok') { cl.branchIdx = res.branchIdx; cl.nodeId = res.nodeId; anyMigrated = true; }
+      else { cl.unmatched = true; anyMigrated = true; }
+    }
+  }
+  if (anyMigrated) { saveJ(KEYS.clips, savedClips); if (sidebarView === 'clips') renderClipsList(); }
+
+  renderBranchContent(p, targetBranch);
+
+  const scrollEl = document.getElementById('chat-scroll');
+  if (pendingJumpClip) {
+    handlePendingClipJump(p);
+  } else if (pendingRestoreScroll > 0) {
+    const sc = pendingRestoreScroll; pendingRestoreScroll = 0;
+    setTimeout(() => { scrollEl.scrollTop = sc; }, 30);
+  } else {
+    scrollEl.scrollTop = 0;
+  }
+
+  document.getElementById('search-box').value = '';
+  document.getElementById('search-stat').textContent = '';
+  marks = []; curMark = -1; lastQuery = '';
+  if (pendingSearchQuery) {
+    const pq = pendingSearchQuery; pendingSearchQuery = '';
+    document.getElementById('search-box').value = pq; lastQuery = pq;
+    doSearch(pq);
+  }
+}
+
+// Save scroll position (debounced)
+let scrollSaveTimer = null;
+document.getElementById('chat-scroll').addEventListener('scroll', e => {
+  clearTimeout(scrollSaveTimer);
+  scrollSaveTimer = setTimeout(() => {
+    if (activeChatId) { prefs.lastScroll = Math.round(e.target.scrollTop); savePrefs(); }
+  }, 400);
+});
+
+// Export AI Memory Pack (.md)
+function updatePackStat() { document.getElementById('pack-stat').textContent = `${trUI('已选')} ${packSelected.size} ${trUI('篇')}`; }
+function tableToMarkdown(tbl) {
+  const rows = [...tbl.querySelectorAll('tr')].map(tr =>
+    [...tr.querySelectorAll('th,td')].map(c => (c.innerText || c.textContent || '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim())
+  );
+  if (!rows.length) return '';
+  const hdr = rows[0];
+  const sep = hdr.map(() => '---');
+  const out = ['| ' + hdr.join(' | ') + ' |', '| ' + sep.join(' | ') + ' |'];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    while (r.length < hdr.length) r.push('');
+    out.push('| ' + r.slice(0, hdr.length).join(' | ') + ' |');
+  }
+  return out.join('\n');
+}
+
+function nodeToMarkdown(container) {
+  const blocks = [];
+  for (const child of container.children) {
+    if (child.classList.contains('table-wrap')) {
+      const tbl = child.querySelector('table');
+      if (tbl) blocks.push(tableToMarkdown(tbl));
+    } else if (child.tagName === 'TABLE') {
+      blocks.push(tableToMarkdown(child));
+    } else if (child.tagName === 'PRE') {
+      blocks.push('```\n' + (child.innerText || child.textContent || '').trim() + '\n```');
+    } else if (child.tagName === 'UL') {
+      const lis = [...child.querySelectorAll('li')].map(li => '- ' + (li.innerText || li.textContent || '').trim());
+      blocks.push(lis.join('\n'));
+    } else if (child.tagName === 'BLOCKQUOTE') {
+      const qs = (child.innerText || child.textContent || '').trim().split('\n').map(l => '> ' + l);
+      blocks.push(qs.join('\n'));
+    } else if (/^H[1-6]$/.test(child.tagName)) {
+      const lvl = '#'.repeat(Number(child.tagName[1]));
+      blocks.push(lvl + ' ' + (child.innerText || child.textContent || '').trim());
+    } else if (child.tagName === 'HR') {
+      blocks.push('---');
+    } else if (child.classList.contains('chat-img-wrap')) {
+      const img = child.querySelector('img');
+      blocks.push(`![图片](${img ? img.getAttribute('src') : ''})`);
+    } else {
+      const t = (child.innerText || child.textContent || '').trim();
+      if (t) blocks.push(t);
+    }
+  }
+  return blocks.join('\n\n');
+}
+
+function htmlSegmentToMdLines(htmlStr) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = htmlStr || '';
+  const lines = [];
+  tmp.querySelectorAll('.msg-row').forEach(row => {
+    const role = row.classList.contains('user-row') ? '用户' : 'AI';
+    const time = (row.querySelector('.msg-time')?.textContent || '').trim();
+    const contentEl = row.querySelector('.bubble-content, .asst-content');
+    const body = contentEl ? nodeToMarkdown(contentEl) : '';
+    if (body) lines.push(`### 【${role}】${time ? ' ' + time : ''}\n${body}\n`);
+  });
+  return lines;
+}
+
+function payloadToMarkdown(p) {
+  const lines = [`# ${p.title}`, `> 来源：${(p.source || 'chatgpt').toUpperCase()} | 时间：${p.c_date} ~ ${p.u_date} | ${formatAccounting(p)}`, ''];
+  lines.push(...htmlSegmentToMdLines(p.html));
+  const alts = p.alt_branches || [];
+  if (alts.length) {
+    lines.push('\n## 其他分支版本\n');
+    for (const ab of alts) {
+      lines.push(`### 🌿 ${ab.label}\n`);
+      lines.push(...htmlSegmentToMdLines(ab.html));
+    }
+  }
+  return lines.join('\n');
+}
+
+async function exportMemoryPack(ids, filename) {
+  if (!ids.length) return alert(trUI('请先勾选至少 1 篇对话！'));
+  const parts = [`# AI 记忆补全包（共 ${ids.length} 篇对话）`, `> 导出时间：${new Date().toISOString().slice(0, 10)} — 可直接上传给 ChatGPT / Claude 恢复历史记忆`, '---', ''];
+  for (const id of ids) {
+    const meta = chatMetaMap.get(id);
+    if (!meta) continue;
+    try {
+      const p = await loadChatPayload(meta);
+      parts.push(payloadToMarkdown(p), '\n---\n');
+    } catch (_) {}
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([parts.join('\n')], { type: 'text/markdown;charset=utf-8' }));
+  a.download = filename;
+  a.click();
+}
+
+document.getElementById('btn-pack-dl').onclick = () => {
+  exportMemoryPack([...packSelected], `AI记忆包_${packSelected.size}篇_${new Date().toISOString().slice(0, 10)}.md`);
+};
+document.getElementById('btn-export-one').onclick = () => {
+  if (!activeChatId) return;
+  const meta = chatMetaMap.get(activeChatId);
+  const safe = (meta?.title || 'chat').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+  exportMemoryPack([activeChatId], `${safe}_记忆包.md`);
+};
+
+// Mobile drawer + sidebar toggle
+const sbEl = document.getElementById('sidebar');
+const bdEl = document.getElementById('sb-backdrop');
+const menu=document.getElementById('btn-sb');
+const mobile=matchMedia('(max-width: 768px)');
+function syncDrawer(){
+  const open=mobile.matches ? sbEl.classList.contains('mobile-open') : !prefs.hideSidebar;
+  sbEl.classList.toggle('collapsed',!mobile.matches && !open);
+  sbEl.inert=!open;
+  bdEl.classList.toggle('show',mobile.matches && open);
+  for(const button of [menu]){
+    button.title=open?trUI('收起侧边栏'):trUI('展开侧边栏');
+    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-expanded',String(open));
+  }
+}
+function closeMobileDrawer(){sbEl.classList.remove('mobile-open');syncDrawer();}
+menu.onclick=()=>{
+  if(mobile.matches)sbEl.classList.toggle('mobile-open');
+  else {prefs.hideSidebar=!prefs.hideSidebar;savePrefs();}
+  syncDrawer();
+};
+bdEl.onclick=closeMobileDrawer;
+// menu and day/night switch
+const more=document.getElementById('more');
+document.getElementById('btn-night').onclick=()=>{
+  palette.value=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  palette.dispatchEvent(new Event('change'));
+};
+document.getElementById('btn-pack').onclick=()=>{
+  packMode=!packMode;
+  document.getElementById('pack-bar').classList.toggle('show',packMode);
+  renderTagBar();refreshCurrentSidebarView();
+  more.open=false;
+  if(packMode&&(mobile.matches?!sbEl.classList.contains('mobile-open'):prefs.hideSidebar))menu.click();
+};
+document.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')more.open=false;});
+const divider=document.getElementById('splitter');
+const minSide=265, defaultSide=366;
+let drag=null;
+function sizeSidebar(width,remember=false){
+  const max=Math.max(minSide,Math.min(760,window.innerWidth-460));
+  const px=Math.round(Math.max(minSide,Math.min(max,Number.isFinite(width)?width:defaultSide)));
+  sbEl.style.setProperty('--side-width',px+'px');
+  divider.setAttribute('aria-valuemin',minSide);
+  divider.setAttribute('aria-valuemax',max);
+  divider.setAttribute('aria-valuenow',px);
+  if(remember){prefs.sidebarWidth=px;savePrefs();}
+  return px;
+}
+divider.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary||drag)return;
+  e.preventDefault();
+  divider.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,offset:e.clientX-sbEl.offsetWidth};
+  document.body.classList.add('resizing');
+};
+divider.onpointermove=e=>{
+  if(drag?.id===e.pointerId)sizeSidebar(e.clientX-drag.offset);
+};
+function finishResize(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const offset=drag.offset;
+  drag=null;
+  document.body.classList.remove('resizing');
+  if(e.type==='pointerup')sizeSidebar(e.clientX-offset,true);
+  else sizeSidebar(prefs.sidebarWidth);
+}
+divider.onpointerup=divider.onpointercancel=divider.onlostpointercapture=finishResize;
+divider.ondblclick=()=>sizeSidebar(defaultSide,true);
+divider.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const step=e.shiftKey?40:10;
+  sizeSidebar(e.key==='Home'?minSide:e.key==='End'?760:sbEl.offsetWidth+(e.key==='ArrowLeft'?-step:step),true);
+};
+sizeSidebar(prefs.sidebarWidth);
+window.addEventListener('resize',()=>sizeSidebar(prefs.sidebarWidth));
+mobile.addEventListener('change',closeMobileDrawer);
+syncDrawer();
+
+// Search controls (multi-word)
+const finder = document.getElementById('finder');
+const hits = document.getElementById('hits');
+const sbSearchEl = document.getElementById('sb-search');
+const openFinder = document.getElementById('open-finder');
+let finderTimer;
+function showRecent(){
+  const heading = document.createElement('div');
+  heading.textContent = trUI('最近') + (activeSource === 'all' ? '' : ' · '+sourceNames[activeSource]);
+  hits.replaceChildren(heading);
+  const recent = [...chatMetaMap.values()].filter(c=>activeSource==='all'||c.source===activeSource)
+    .sort((a,b)=>b.u_ts-a.u_ts).slice(0,5);
+  for (const c of recent) {
+    const row = document.createElement('button');
+    row.className = 'recent-row';
+    const title = document.createElement('span');
+    title.textContent = c.title;
+    const folder = document.createElement('span');
+    folder.className = 'folder-hint';
+    folder.textContent = displayFolder(c.folderObj);
+    const meta = document.createElement('small');
+    meta.textContent = [sourceNames[c.source], c.u_date?.slice(5)].filter(Boolean).join(' · ');
+    row.append(title,folder,meta);
+    row.onclick = () => { finder.close(); closeMobileDrawer(); openChat(c); };
+    hits.append(row);
+  }
+}
+openFinder.onclick = () => {
+  more.open = false;
+  if (!finder.open) {
+    sbSearchEl.value = '';
+    showRecent();
+    finder.showModal();
+  }
+  sbSearchEl.focus();
+  sbSearchEl.select();
+};
+document.getElementById('finder-close').onclick = () => finder.close();
+finder.addEventListener('click', e => {
+  if (e.target !== finder) return;
+  const b = finder.getBoundingClientRect();
+  if (e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom) finder.close();
+});
+finder.onclose = () => {
+  if (finder.open) return;
+  clearTimeout(finderTimer);
+  searchVersion++;
+  hits.replaceChildren();
+};
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    openFinder.onclick();
+  }
+});
+function findNow(){
+  clearTimeout(finderTimer);
+  if (!sbSearchEl.value.trim()) showRecent();
+  else runGlobalFulltextSearch(sbSearchEl.value);
+}
+function queueSearch(e){
+  clearTimeout(finderTimer);
+  searchVersion++;
+  if (e.isComposing) return;
+  if (!sbSearchEl.value.trim()) return showRecent();
+  hits.replaceChildren();
+  finderTimer = setTimeout(findNow,320);
+}
+sbSearchEl.addEventListener('input',queueSearch);
+sbSearchEl.addEventListener('compositionend',queueSearch);
+finder.onkeydown = e => {
+  if (e.isComposing) return;
+  if (e.key === 'Enter' && e.target === sbSearchEl) {
+    e.preventDefault();
+    findNow();
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const rows = [...hits.querySelectorAll('.recent-row,.ft-card')];
+    const i = rows.indexOf(document.activeElement);
+    (rows[i+(e.key==='ArrowDown'?1:-1)] || sbSearchEl).focus();
+  }
+};
+
+palette.onchange=()=>{
+  root.setAttribute('data-theme',palette.value);
+  prefs.theme=palette.value;
+  savePrefs();
+};
+
+document.getElementById('btn-font').onclick = () => {
+  sIdx = (sIdx + 1) % sizes.length;
+  root.style.setProperty('--font-size', sizes[sIdx] + 'px');
+  prefs.fontIdx = sIdx; savePrefs();
+};
+document.getElementById('day-jump').onchange = e => { if (e.target.value) { const el = document.getElementById(e.target.value); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+
+function doSearch(q) {
+  const mainEl = document.getElementById('chat-main');
+  if (!origHTML) return;
+  mainEl.innerHTML = origHTML;
+  marks = []; curMark = -1;
+  const stat = document.getElementById('search-stat');
+  const tokens = splitTokens(q);
+  if (!tokens.length) { attachClipButtons(); stat.textContent = ''; return; }
+  const re = new RegExp('(' + tokens.map(escRe).join('|') + ')', 'gi');
+  const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) { if (walker.currentNode.nodeValue && re.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode); re.lastIndex = 0; }
+  for (const n of nodes) {
+    const span = document.createElement('span');
+    span.innerHTML = n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(re, '<mark class="hl">$1</mark>');
+    n.parentNode.replaceChild(span, n);
+  }
+  marks = [...mainEl.querySelectorAll('mark.hl')];
+  attachClipButtons();
+  if (marks.length) jumpMark(0); else stat.textContent = '0/0';
+}
+
+function jumpMark(i) {
+  if (!marks.length) return;
+  if (curMark >= 0 && marks[curMark]) marks[curMark].classList.remove('cur');
+  curMark = (i + marks.length) % marks.length;
+  marks[curMark].classList.add('cur');
+  marks[curMark].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('search-stat').textContent = (curMark + 1) + '/' + marks.length;
+}
+
+let timer = null, composing = false;
+const searchBox = document.getElementById('search-box');
+searchBox.addEventListener('compositionstart', () => { composing = true; });
+searchBox.addEventListener('compositionend', e => { composing = false; lastQuery = e.target.value.trim(); doSearch(lastQuery); });
+searchBox.addEventListener('input', e => { if (composing) return; clearTimeout(timer); timer = setTimeout(() => { lastQuery = e.target.value.trim(); doSearch(lastQuery); }, 300); });
+searchBox.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const q = searchBox.value.trim();
+    if (q !== lastQuery) { lastQuery = q; doSearch(q); }
+    else if (marks.length) jumpMark(e.shiftKey ? curMark - 1 : curMark + 1);
+    else doSearch(q);
+  }
+});
+document.getElementById('btn-do-search').onclick = () => {
+  const q = searchBox.value.trim();
+  if (q !== lastQuery) { lastQuery = q; doSearch(q); }
+  else if (marks.length) jumpMark(curMark + 1);
+  else doSearch(q);
+};
+document.getElementById('btn-next').onclick = () => jumpMark(curMark + 1);
+document.getElementById('btn-prev').onclick = () => jumpMark(curMark - 1);
+
+document.getElementById('btn-fav').onclick = () => {
+  if (!activeChatId) return;
+  if (favSet.has(activeChatId)) favSet.delete(activeChatId); else favSet.add(activeChatId);
+  saveFavs(); renderChatTagsBar(); renderTagBar();
+  // Keep current search results / clips view intact!
+  if (sidebarView === 'folders') renderSidebar();
+};
+document.getElementById('btn-add-tag').onclick = () => {
+  if (!activeChatId) return;
+  const existing = getAllTagCounts().map(x => x[0]).slice(0, 8).join('、');
+  const tip = existing ? `\n${trUI('已有标签：')}${existing}` : `\n${trUI('例如：名场面、金句、灵感、干货')}`;
+  const input = prompt(trUI('输入标签名（多个用逗号或空格隔开）：') + tip, '');
+  if (!input || !input.trim()) return;
+  const cur = new Set(chatTags[activeChatId] || []);
+  input.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean).forEach(t => cur.add(t));
+  chatTags[activeChatId] = [...cur];
+  saveTags(); renderChatTagsBar(); renderTagBar();
+  if (sidebarView === 'folders') renderSidebar();
+};
+
+document.getElementById('btn-export-tags').onclick = () => {
+  const data = { favs: [...favSet], tags: chatTags, clips: savedClips, folderNames: customNames, exportedAt: new Date().toISOString() };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'dearforever-bookmarks.json';
+  a.click();
+  dirtyCount = 0; localStorage.setItem(KEYS.dirty, '0'); updateBackupBadge();
+};
+document.getElementById('restore-book').onclick=()=>{
+  try{
+    const prior=previousBook;
+    if(!prior)return alert(trUI('暂无导入前快照。'));
+    if(!confirm(trUI('恢复上次快照？当前收藏会存为可恢复的快照。')))return;
+    if(commitBook(prior,currentBook()))location.reload();
+  }catch(e){alert(trUI('无法恢复：')+e.message);}
+};
+document.getElementById('btn-import-tags').onclick = () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const before=currentBook();
+        const merged=combine(before,JSON.parse(reader.result));
+        if(!commitBook(merged,before)){alert(trUI('没有新内容，未重复导入。'));return;}
+        alert(trUI('合并完成。原有收藏已保留，可用“恢复”撤销此次导入。'));
+        location.reload();
+      } catch(e){alert(trUI('未完成导入，原收藏未被替换。')+e.message);}
+    };
+    reader.onerror=()=>alert(trUI('无法读取文件，请检查备份。'));
+    reader.readAsText(f);
+  };
+  inp.click();
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('show');
+});
+
+updatePackStat();
+renderSources();
+renderTagBar();
+renderSidebar();
+
+// Restore last read chat & scroll position (no hardcoded chat!)
+if (prefs.lastChatId && chatMetaMap.has(prefs.lastChatId)) {
+  pendingRestoreScroll = prefs.lastScroll || 0;
+  openChat(chatMetaMap.get(prefs.lastChatId));
+}
+</script>
+</body>
+</html>

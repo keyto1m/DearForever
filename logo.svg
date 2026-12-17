@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DearForever">
+<rect width="128" height="128" rx="29" fill="#081b2e"/>
+<path fill="#ffce78" d="M63 16a21 21 0 1 0 22 27A22 22 0 0 1 63 16Z"/>
+<path d="m91 19 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#ffe6b2"/>
+<path fill="#ffe6b2" d="M25 55Q46 53 61 66V99Q44 87 25 89ZM103 55Q82 53 67 66V99Q84 87 103 89Z"/>
+<path d="M17 62V97Q45 95 61 107L78 102 95 112 92 99 111 97V62" stroke="#f8b64c" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+</svg>
