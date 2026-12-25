@@ -89,7 +89,7 @@ Import merges marks and keeps local folder labels on conflicts. **恢复** (Rest
 
 Close the reader before updating. Allow space for a full staged copy and retain the previous version until verified.
 
-- Full library: `py -3 build_vault.py ..\exports\later.zip -o ..\my-library --merge`. Includes new chats from the input. If a ChatGPT export omits earlier nodes from a matching conversation the update stops. A successful merge keeps a previous directory.
+- Full library: `py -3 build_vault.py ..\exports\later.zip -o ..\my-library --merge`. Includes new chats from the input. If an export omits earlier messages from a matching conversation the update stops, whatever the source. A successful merge keeps a previous directory.
 - Reader only: `py -3 build_vault.py -o ..\my-library --reader-only`. Leaves conversation data unchanged.
 - Selected ChatGPT library: use the preview below instead of a full merge. The terminal shows private excerpts. Do not share the screen or logs.
 

@@ -1,4 +1,4 @@
-# DearForever 1.1 release candidate
+# DearForever 1.1
 
 Offline reader with multi-word search, branch navigation, bookmarks, tags and excerpt export. Version 1.1 adds merge and undo for bookmark imports, incremental and curated ChatGPT updates, a reader-only upgrade, retryable search shards and an ID-based audit.
 

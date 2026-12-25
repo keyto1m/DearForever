@@ -467,12 +467,12 @@ def _build(
                 prior = json.loads(fh.read().split("(", 1)[1].rsplit(")", 1)[0])
             if prior["id"] != cid:
                 raise RuntimeError("文件标识冲突，停止更新")
-            if c["source"] in ("chatgpt", "gemini", "grok", "codex"):
-                def nodes(doc):
-                    markup = doc["html"] + "".join(a["html"] for a in doc.get("alt_branches", []))
-                    return set(re.findall(r'data-node-id="([^"]+)"', markup))
-                if nodes(prior) - nodes(payload):
-                    raise RuntimeError("新导出缺少旧消息，停止覆盖，请核对版本")
+
+            def nodes(doc):
+                markup = doc["html"] + "".join(a["html"] for a in doc.get("alt_branches", []))
+                return set(re.findall(r'data-node-id="([^"]+)"', markup))
+            if nodes(prior) - nodes(payload):
+                raise RuntimeError(f"新导出缺少旧消息，停止覆盖，请核对版本：{c['title']}")
         with open(dest, "w", encoding="utf-8") as cf:
             cf.write("window.__ACV_LOAD_CHAT__(")
             json.dump(payload, cf, ensure_ascii=False, separators=(",", ":"))

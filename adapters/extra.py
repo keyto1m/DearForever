@@ -155,7 +155,11 @@ def parse_extra(path):
             return None
     elif zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as archive:
-            files = [n for n in archive.namelist() if n.lower().endswith("prod-grok-backend.json")
+            names = archive.namelist()
+            # ChatGPT and Claude exports can contain uploads with "gemini" in the name.
+            if any(re.search(r"(?:^|/)conversations(?:-\d+)?\.json$", n) for n in names):
+                return None
+            files = [n for n in names if n.lower().endswith("prod-grok-backend.json")
                      or ("gemini" in n.lower() and n.lower().endswith(".json"))]
             if not files:
                 return None

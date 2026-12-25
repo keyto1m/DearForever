@@ -36,10 +36,12 @@ def is_claude_code_export(path):
                     line = f.readline().strip()
                     if not line:
                         continue
-                    obj = json.loads(line)
+                    try:
+                        obj = json.loads(line)
+                    except ValueError:
+                        continue
                     if isinstance(obj, dict) and ("sessionId" in obj or obj.get("type") in ("user", "assistant")):
                         return True
-            return False
     except Exception:
         return False
     return False

@@ -9,7 +9,7 @@ LICENSE README.md README.zh-CN.md RELEASE_NOTES.md .gitignore
 build_vault.py audit_vault.py curated.py template/vault.html
 adapters/extra.py tests/test_extra.py adapters/__init__.py adapters/chatgpt.py adapters/claude.py adapters/claude_code.py
 tests/browser_v11.cjs tests/fixture_v11.py tests/test_curated.py tests/test_review.py
-tests/test_vault.py tests/package_release.py""".split()
+tests/test_vault.py tests/test_import_safety.py tests/package_release.py""".split()
 
 
 def main():
